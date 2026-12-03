@@ -58,9 +58,6 @@ La precarga inicial (`DataInitializer`) crea automáticamente los 5 perfiles ope
 ## 📸 Vistas del sistema
 <img width="1455" height="702" alt="image" src="https://github.com/user-attachments/assets/cd586483-61a7-4b15-813c-8c974fdfc8b2" />
 
-
-> *(Espacio reservado para añadir capturas de pantalla de la Vitrina Pública, Dashboard, Taller, Agenda Google Calendar y Tasación 1:1.)*
-
 ---
 
 ## 🏗️ Stack tecnológico y arquitectura
