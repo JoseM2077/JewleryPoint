@@ -8,6 +8,8 @@
 ![MySQL](https://img.shields.io/badge/MySQL-XAMPP-1A1A1A?style=for-the-badge&logo=mysql&logoColor=B08D57)
 ![Google Calendar](https://img.shields.io/badge/Google%20Calendar-API%20v3-1A1A1A?style=for-the-badge&logo=googlecalendar&logoColor=B08D57)
 
+<img width="1632" height="843" alt="image" src="https://github.com/user-attachments/assets/5535e5ae-d256-4e51-a84a-eebba7477744" />
+
 <!-- ===================================================================== -->
 <!-- 📸 ESPACIO PARA TU IMAGEN PRINCIPAL (BANNER / CAPTURA DEL SISTEMA)     -->
 <!-- Cuando edites este README en GitHub, puedes arrastrar tu imagen aquí   -->
