@@ -128,7 +128,7 @@ public class AuthController {
 	}
 
 	@GetMapping("/logout")
-	public String cerrarSesion(HttpServletRequest request) {
+	public String cerrarSesion(HttpServletRequest request, RedirectAttributes flash) {
 		HttpSession session = request.getSession(false);
 		if (session != null) {
 			Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
@@ -144,6 +144,7 @@ public class AuthController {
 			}
 			session.invalidate();
 		}
+		flash.addFlashAttribute("exito", "Sesión cerrada correctamente.");
 		return "redirect:/login";
 	}
 

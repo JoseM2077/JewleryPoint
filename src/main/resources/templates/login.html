@@ -9,11 +9,13 @@
 			<div class="col-lg-5">
 				<div class="jp-card h-100 p-4 p-md-5">
 					<div class="text-center mb-4">
-						<div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-							style="width: 56px; height: 56px; background-color: #1A1A1A; border: 1px solid #B08D57;">
-							<i class="bi bi-gem fs-3 text-gold"></i>
-						</div>
-						<h1 class="h3 jp-serif fw-bold mb-1">JewleryPoint</h1>
+						<a th:href="@{/}" class="text-decoration-none d-inline-block">
+							<div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+								style="width: 56px; height: 56px; background-color: #1A1A1A; border: 1px solid #B08D57;">
+								<i class="bi bi-gem fs-3 text-gold"></i>
+							</div>
+							<h1 class="h3 jp-serif fw-bold mb-1" style="color: var(--jp-charcoal);">JewleryPoint</h1>
+						</a>
 						<p class="text-muted-jp small mb-0">Sistema de Gestión de Alta Joyería y Bóveda</p>
 					</div>
 
@@ -42,10 +44,13 @@
 							</div>
 						</div>
 
-						<div class="d-grid">
+						<div class="d-grid gap-2">
 							<button type="submit" id="btnIngresar" class="btn btn-charcoal py-2">
 								<i class="bi bi-box-arrow-in-right me-2 text-gold"></i>Iniciar Sesión
 							</button>
+							<a th:href="@{/}" class="btn btn-outline-charcoal btn-sm py-2 mt-1">
+								<i class="bi bi-shop me-2 text-gold"></i>Volver a la Vitrina Pública
+							</a>
 						</div>
 					</form>
 				</div>
@@ -59,7 +64,7 @@
 							<h2 class="h6 jp-serif fw-bold mb-0">Cuentas de Sustentación</h2>
 							<small class="text-muted-jp">Contraseña por defecto: <code>123456</code></small>
 						</div>
-						<span class="badge-rol">Sprint 1</span>
+						<span class="badge-rol">Aurelia S.A.S.</span>
 					</div>
 
 					<p class="small text-slate mb-3">

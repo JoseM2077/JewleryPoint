@@ -301,6 +301,13 @@ body {
 	color: #1F442E;
 }
 
+.alert-jp-warning {
+	background-color: #FAF4E8;
+	border: 1px solid #DEC89B;
+	border-left: 4px solid var(--jp-gold-dark);
+	color: #5C4318;
+}
+
 .alert-jp-danger {
 	background-color: #F9ECEC;
 	border: 1px solid #DEB3B3;

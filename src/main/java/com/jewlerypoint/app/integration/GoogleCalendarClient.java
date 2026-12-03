@@ -9,19 +9,20 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.TimeZone;
+import java.time.ZonedDateTime;
+import java.util.Collections;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.util.DateTime;
 import com.google.api.services.calendar.Calendar;
@@ -53,24 +54,61 @@ public class GoogleCalendarClient {
 		@Value("${google.calendar.id:primary}") String calendarId
 	) {
 		this.resourceLoader = resourceLoader;
-		this.credentialsPath = credentialsPath;
-		this.calendarId = calendarId;
+		this.credentialsPath = (credentialsPath != null) ? credentialsPath.trim() : "classpath:google-credentials.json";
+		this.calendarId = (calendarId != null && !calendarId.isBlank()) ? calendarId.trim() : "primary";
 	}
 
 	/**
-	 * Crea un evento en Google Calendar y devuelve su identificador, o un ID de respaldo local si no hay credenciales.
+	 * Resultado inmutable (Java puro) de una operación contra Google Calendar API.
+	 */
+	public static class ResultadoSync {
+
+		private final String eventId;
+		private final boolean sincronizado;
+		private final String detalleError;
+
+		public ResultadoSync(String eventId, boolean sincronizado, String detalleError) {
+			this.eventId = eventId;
+			this.sincronizado = sincronizado;
+			this.detalleError = detalleError;
+		}
+
+		public String getEventId() {
+			return eventId;
+		}
+
+		public boolean isSincronizado() {
+			return sincronizado;
+		}
+
+		public String getDetalleError() {
+			return detalleError;
+		}
+	}
+
+	/**
+	 * Crea un evento en Google Calendar y devuelve solo su identificador (compatibilidad).
 	 */
 	public String crearEventoCita(String titulo, String descripcion, LocalDateTime inicio, LocalDateTime fin) {
+		return crearEventoCitaDetallado(titulo, descripcion, inicio, fin).getEventId();
+	}
+
+	/**
+	 * Crea un evento en Google Calendar devolviendo el ID generado y cualquier detalle de error real de Google.
+	 */
+	public ResultadoSync crearEventoCitaDetallado(
+		String titulo,
+		String descripcion,
+		LocalDateTime inicio,
+		LocalDateTime fin
+	) {
 		try {
 			Calendar service = construirClienteCalendar();
 			if (service == null) {
 				String idLocal = generarIdLocal();
-				LOGGER.warn(
-					"No se encontró el archivo de credenciales de Google Calendar en '{}'. Usando respaldo local '{}'.",
-					credentialsPath,
-					idLocal
-				);
-				return idLocal;
+				String mensaje = "No se encontró el archivo de credenciales en '" + credentialsPath + "'.";
+				LOGGER.warn("{} Usando respaldo local '{}'.", mensaje, idLocal);
+				return new ResultadoSync(idLocal, false, mensaje);
 			}
 
 			Event evento = new Event()
@@ -95,19 +133,70 @@ public class GoogleCalendarClient {
 					calendarId,
 					creado.getId()
 				);
-				return creado.getId();
+				return new ResultadoSync(creado.getId(), true, null);
 			}
-			return generarIdLocal();
-		} catch (IOException | GeneralSecurityException ex) {
+
 			String idLocal = generarIdLocal();
-			LOGGER.warn(
-				"No fue posible sincronizar el evento con Google Calendar '{}' ({}). Verifique que el calendario esté compartido con la cuenta de servicio. Se asigna respaldo local '{}'.",
+			String mensaje = "Google Calendar respondió sin identificador de evento.";
+			LOGGER.warn("{} Se asigna respaldo local '{}'.", mensaje, idLocal);
+			return new ResultadoSync(idLocal, false, mensaje);
+		} catch (Exception ex) {
+			String idLocal = generarIdLocal();
+			String detalle = extraerMensajeErrorGoogle(ex);
+			LOGGER.error(
+				"Error al crear evento en Google Calendar '{}': {}. Se asigna respaldo local '{}'.",
 				calendarId,
-				ex.getMessage(),
+				detalle,
 				idLocal
 			);
-			return idLocal;
+			ex.printStackTrace();
+			return new ResultadoSync(idLocal, false, detalle);
 		}
+	}
+
+	/**
+	 * Cancela (elimina) un evento remoto en Google Calendar si corresponde a un evento sincronizado.
+	 */
+	public void cancelarEventoCita(String googleEventId) {
+		cancelarEventoCitaDetallado(googleEventId);
+	}
+
+	/**
+	 * Elimina un evento real en Google Calendar devolviendo si la operación remota tuvo éxito o el error detallado.
+	 */
+	public ResultadoSync cancelarEventoCitaDetallado(String googleEventId) {
+		if (!esEventoRealGoogle(googleEventId)) {
+			return new ResultadoSync(googleEventId, false, null);
+		}
+
+		try {
+			Calendar service = construirClienteCalendar();
+			if (service == null) {
+				String mensaje = "No se encontró el archivo de credenciales en '" + credentialsPath
+					+ "' al cancelar el evento '" + googleEventId + "'.";
+				LOGGER.warn(mensaje);
+				return new ResultadoSync(googleEventId, false, mensaje);
+			}
+			service.events().delete(calendarId, googleEventId).execute();
+			LOGGER.info("Evento '{}' eliminado correctamente de Google Calendar '{}'.", googleEventId, calendarId);
+			return new ResultadoSync(googleEventId, true, null);
+		} catch (Exception ex) {
+			String detalle = extraerMensajeErrorGoogle(ex);
+			LOGGER.error(
+				"Error al eliminar evento '{}' en Google Calendar '{}': {}",
+				googleEventId,
+				calendarId,
+				detalle
+			);
+			ex.printStackTrace();
+			return new ResultadoSync(googleEventId, false, detalle);
+		}
+	}
+
+	public boolean esEventoRealGoogle(String googleEventId) {
+		return googleEventId != null
+			&& !googleEventId.isBlank()
+			&& !googleEventId.startsWith(PREFIJO_RESPALDO_LOCAL);
 	}
 
 	public String getCalendarId() {
@@ -129,40 +218,13 @@ public class GoogleCalendarClient {
 		}
 	}
 
-	/**
-	 * Cancela (elimina) un evento remoto en Google Calendar si corresponde a un evento sincronizado.
-	 */
-	public void cancelarEventoCita(String googleEventId) {
-		if (googleEventId == null || googleEventId.isBlank() || googleEventId.startsWith(PREFIJO_RESPALDO_LOCAL)) {
-			return;
-		}
-
-		try {
-			Calendar service = construirClienteCalendar();
-			if (service == null) {
-				LOGGER.warn(
-					"Credenciales de Google Calendar no disponibles al intentar cancelar el evento '{}'.",
-					googleEventId
-				);
-				return;
-			}
-			service.events().delete(calendarId, googleEventId).execute();
-		} catch (IOException | GeneralSecurityException ex) {
-			LOGGER.warn(
-				"No fue posible cancelar el evento '{}' en Google Calendar: {}",
-				googleEventId,
-				ex.getMessage()
-			);
-		}
-	}
-
 	private Calendar construirClienteCalendar() throws IOException, GeneralSecurityException {
 		try (InputStream credencialesStream = abrirStreamCredenciales()) {
 			if (credencialesStream == null) {
 				return null;
 			}
 			GoogleCredentials credentials = GoogleCredentials.fromStream(credencialesStream)
-				.createScoped(List.of(CalendarScopes.CALENDAR));
+				.createScoped(Collections.singleton(CalendarScopes.CALENDAR));
 
 			return new Calendar.Builder(
 				GoogleNetHttpTransport.newTrustedTransport(),
@@ -173,25 +235,54 @@ public class GoogleCalendarClient {
 	}
 
 	private InputStream abrirStreamCredenciales() throws IOException {
-		if (credentialsPath == null || credentialsPath.isBlank()) {
-			return null;
-		}
-		Resource resource = resourceLoader.getResource(credentialsPath);
-		if (resource.exists() && resource.isReadable()) {
-			return resource.getInputStream();
-		}
-		if (!credentialsPath.startsWith("classpath:") && !credentialsPath.startsWith("file:")) {
-			Path rutaLocal = Path.of(credentialsPath);
-			if (Files.isRegularFile(rutaLocal) && Files.isReadable(rutaLocal)) {
-				return Files.newInputStream(rutaLocal);
+		if (credentialsPath != null && !credentialsPath.isBlank()) {
+			Resource resource = resourceLoader.getResource(credentialsPath);
+			if (resource.exists() && resource.isReadable()) {
+				return resource.getInputStream();
 			}
+			if (!credentialsPath.startsWith("classpath:") && !credentialsPath.startsWith("file:")) {
+				Path rutaLocal = Path.of(credentialsPath);
+				if (Files.isRegularFile(rutaLocal) && Files.isReadable(rutaLocal)) {
+					return Files.newInputStream(rutaLocal);
+				}
+			}
+		}
+
+		ClassPathResource respaldoClasspath = new ClassPathResource("google-credentials.json");
+		if (respaldoClasspath.exists() && respaldoClasspath.isReadable()) {
+			return respaldoClasspath.getInputStream();
 		}
 		return null;
 	}
 
+	/**
+	 * Convierte LocalDateTime a DateTime de Google incluyendo explícitamente el offset de America/Bogota (-05:00).
+	 */
 	private DateTime convertirADateTime(LocalDateTime fechaHora) {
-		Date fecha = Date.from(fechaHora.atZone(ZONE_ID_BOGOTA).toInstant());
-		return new DateTime(fecha, TimeZone.getTimeZone(ZONA_HORARIA_BOGOTA));
+		ZonedDateTime fechaZonaColombia = ZonedDateTime.of(fechaHora, ZONE_ID_BOGOTA);
+		int offsetMinutos = fechaZonaColombia.getOffset().getTotalSeconds() / 60;
+		return new DateTime(fechaZonaColombia.toInstant().toEpochMilli(), offsetMinutos);
+	}
+
+	private String extraerMensajeErrorGoogle(Exception ex) {
+		if (ex instanceof GoogleJsonResponseException jsonEx && jsonEx.getDetails() != null) {
+			return "HTTP " + jsonEx.getStatusCode() + " - " + jsonEx.getDetails().getMessage();
+		}
+		String base = (ex.getMessage() != null && !ex.getMessage().isBlank())
+			? ex.getMessage()
+			: ex.getClass().getSimpleName();
+		Throwable causa = ex.getCause();
+		while (causa != null && causa.getCause() != null) {
+			causa = causa.getCause();
+		}
+		if (causa != null) {
+			String detalleCausa = causa.getClass().getSimpleName()
+				+ (causa.getMessage() != null ? ": " + causa.getMessage() : "");
+			if (!base.contains(detalleCausa)) {
+				return base + " | Causa raíz: " + detalleCausa;
+			}
+		}
+		return base;
 	}
 
 	private String generarIdLocal() {

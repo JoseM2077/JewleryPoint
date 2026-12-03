@@ -120,6 +120,11 @@
 			<span th:text="${exito}">Operación realizada correctamente.</span>
 			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
 		</div>
+		<div th:if="${advertencia != null}" class="alert alert-jp-warning alert-dismissible fade show mb-4" role="alert">
+			<i class="bi bi-exclamation-circle-fill me-2"></i>
+			<span th:text="${advertencia}">Advertencia de integración.</span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+		</div>
 		<div th:if="${error != null}" class="alert alert-jp-danger alert-dismissible fade show mb-4" role="alert">
 			<i class="bi bi-exclamation-triangle-fill me-2"></i>
 			<span th:text="${error}">Ha ocurrido un error.</span>

@@ -139,7 +139,9 @@ public class CitaController {
 			+ (ordenAsociada != null ? " | Orden: " + ordenAsociada.getCodigoOrden() : "");
 
 		// REQ-JWL-009: Sincronización mediante SDK oficial de Google Calendar API
-		String googleEventId = googleCalendarClient.crearEventoCita(tituloLimpio, descripcion, fechaInicio, fechaFin);
+		GoogleCalendarClient.ResultadoSync resultadoSync = googleCalendarClient
+			.crearEventoCitaDetallado(tituloLimpio, descripcion, fechaInicio, fechaFin);
+		String googleEventId = resultadoSync.getEventId();
 
 		CitaCalendario nuevaCita = new CitaCalendario(
 			googleEventId,
@@ -164,16 +166,22 @@ public class CitaController {
 				+ cliente.getDocumento() + " | EventId: " + guardada.getGoogleEventId()
 		);
 
-		if (guardada.getGoogleEventId() != null && guardada.getGoogleEventId().startsWith("GCAL-LOCAL-")) {
+		if (resultadoSync.isSincronizado()) {
 			flash.addFlashAttribute(
 				"exito",
-				"Cita agendada en MySQL en modo respaldo local ('" + guardada.getGoogleEventId()
-					+ "'). Verifique que el calendario esté compartido con la cuenta de servicio y tenga conexión."
+				"Cita agendada y sincronizada en Google Calendar con ID '" + guardada.getGoogleEventId() + "'."
 			);
 		} else {
 			flash.addFlashAttribute(
 				"exito",
-				"Cita agendada y sincronizada en Google Calendar con ID '" + guardada.getGoogleEventId() + "'."
+				"Cita guardada en MySQL con respaldo local ('" + guardada.getGoogleEventId() + "')."
+			);
+			String detalleGoogle = (resultadoSync.getDetalleError() != null)
+				? resultadoSync.getDetalleError()
+				: "No se pudo establecer comunicación con Google Calendar API.";
+			flash.addFlashAttribute(
+				"advertencia",
+				"Advertencia Google Calendar API: " + detalleGoogle
 			);
 		}
 		return "redirect:/citas";
@@ -199,7 +207,11 @@ public class CitaController {
 
 		cita.setEstado(CitaCalendario.ESTADO_CANCELADA);
 		citaCalendarioRepository.save(cita);
-		googleCalendarClient.cancelarEventoCita(cita.getGoogleEventId());
+
+		boolean eraEventoReal = googleCalendarClient.esEventoRealGoogle(cita.getGoogleEventId());
+		GoogleCalendarClient.ResultadoSync resultadoCancelacion = eraEventoReal
+			? googleCalendarClient.cancelarEventoCitaDetallado(cita.getGoogleEventId())
+			: null;
 
 		Usuario actor = (Usuario) session.getAttribute("usuarioLogueado");
 		String actorCorreo = (actor != null) ? actor.getCorreo() : "sistema@jewlerypoint.com";
@@ -214,7 +226,20 @@ public class CitaController {
 			"Cita '" + cita.getTitulo() + "' cancelada | EventId: " + cita.getGoogleEventId()
 		);
 
-		flash.addFlashAttribute("exito", "Cita '" + cita.getTitulo() + "' cancelada correctamente.");
+		if (eraEventoReal && resultadoCancelacion != null && resultadoCancelacion.isSincronizado()) {
+			flash.addFlashAttribute(
+				"exito",
+				"Cita '" + cita.getTitulo() + "' cancelada y eliminada de Google Calendar."
+			);
+		} else {
+			flash.addFlashAttribute("exito", "Cita '" + cita.getTitulo() + "' cancelada correctamente en MySQL.");
+			if (eraEventoReal && resultadoCancelacion != null && resultadoCancelacion.getDetalleError() != null) {
+				flash.addFlashAttribute(
+					"advertencia",
+					"No se pudo eliminar el evento remoto en Google Calendar: " + resultadoCancelacion.getDetalleError()
+				);
+			}
+		}
 		return "redirect:/citas";
 	}
 }

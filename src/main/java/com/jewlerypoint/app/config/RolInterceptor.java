@@ -58,7 +58,14 @@ public class RolInterceptor implements HandlerInterceptor {
 		String contextPath = request.getContextPath();
 		String uri = request.getRequestURI();
 		if (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath)) {
-			return uri.substring(contextPath.length());
+			uri = uri.substring(contextPath.length());
+		}
+		int indiceParametros = uri.indexOf(';');
+		if (indiceParametros >= 0) {
+			uri = uri.substring(0, indiceParametros);
+		}
+		if (uri.length() > 1 && uri.endsWith("/")) {
+			uri = uri.substring(0, uri.length() - 1);
 		}
 		return uri;
 	}
@@ -115,8 +122,8 @@ public class RolInterceptor implements HandlerInterceptor {
 		if (uri.startsWith("/auditoria")) {
 			return rol == RolUsuario.AUDITOR_TASADOR || rol == RolUsuario.ADMINISTRADOR;
 		}
-		if (uri.equals("/dashboard") || uri.equals("/joyas") || uri.equals("/joyas/")
-			|| uri.equals("/acceso-denegado")) {
+		if (uri.equals("/") || uri.equals("/inicio") || uri.equals("/dashboard")
+			|| uri.equals("/joyas") || uri.equals("/acceso-denegado")) {
 			return true;
 		}
 		return rol == RolUsuario.ADMINISTRADOR;

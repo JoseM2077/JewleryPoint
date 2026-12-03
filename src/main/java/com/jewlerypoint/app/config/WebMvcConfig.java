@@ -20,6 +20,17 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(rolInterceptor)
 			.addPathPatterns("/**")
-			.excludePathPatterns("/", "/inicio", "/login", "/logout", "/css/**", "/js/**", "/images/**", "/error");
+			.excludePathPatterns(
+				"/",
+				"/inicio",
+				"/login",
+				"/logout",
+				"/css/**",
+				"/js/**",
+				"/images/**",
+				"/error",
+				"/favicon.ico",
+				"/.well-known/**"
+			);
 	}
 }

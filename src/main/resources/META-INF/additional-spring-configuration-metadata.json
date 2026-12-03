@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "google.calendar.credentials.path",
+      "type": "java.lang.String",
+      "description": "Ruta del archivo JSON de credenciales de la cuenta de servicio de Google Calendar API.",
+      "defaultValue": "classpath:google-credentials.json"
+    },
+    {
+      "name": "google.calendar.id",
+      "type": "java.lang.String",
+      "description": "Identificador del calendario de Google Calendar compartido con la cuenta de servicio.",
+      "defaultValue": "primary"
+    }
+  ]
+}
