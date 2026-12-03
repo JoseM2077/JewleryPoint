@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Agenda de Citas')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('citas')}"></nav>
+
+	<main class="container py-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.08em;">
+					Atención Comercial · Google Calendar API
+				</p>
+				<h1 class="h3 jp-serif fw-bold mb-0">Agenda de Citas</h1>
+			</div>
+			<span class="small text-muted-jp" th:text="${#lists.size(citas)} + ' citas registradas'">0 citas</span>
+		</div>
+
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<!-- Formulario de nueva cita: solo ASESOR_COMERCIAL y ADMINISTRADOR (REQ-JWL-009 / REQ-JWL-010) -->
+		<section class="jp-card mb-4"
+			th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+			<div class="jp-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+				<h2 class="h6 jp-serif fw-bold mb-0">
+					<i class="bi bi-calendar-plus me-2 text-gold"></i>Programar Nueva Cita
+				</h2>
+				<span class="small text-muted-jp">Valida cruce horario en MySQL antes de sincronizar con Google Calendar</span>
+			</div>
+			<div class="p-4">
+				<form th:action="@{/citas/guardar}" method="post" class="row g-3">
+					<div class="col-md-5">
+						<label for="titulo" class="form-label small fw-semibold text-slate">Título de la cita *</label>
+						<input type="text" id="titulo" name="titulo" class="form-control" maxlength="150"
+							placeholder="Ej. Entrega Anillo Solitario 18K" required>
+					</div>
+
+					<div class="col-md-4">
+						<label for="clienteId" class="form-label small fw-semibold text-slate">Cliente *</label>
+						<select id="clienteId" name="clienteId" class="form-select" required>
+							<option value="" disabled selected>Seleccione cliente...</option>
+							<option th:each="c : ${clientes}" th:value="${c.id}"
+								th:text="${c.nombreCompleto + ' (' + c.documento + ')'}">Cliente</option>
+						</select>
+					</div>
+
+					<div class="col-md-3">
+						<label for="tipoCita" class="form-label small fw-semibold text-slate">Tipo de cita *</label>
+						<select id="tipoCita" name="tipoCita" class="form-select" required>
+							<option th:each="t : ${tiposCita}" th:value="${t}" th:text="${t}">VALORACION</option>
+						</select>
+					</div>
+
+					<div class="col-md-3">
+						<label for="fechaInicio" class="form-label small fw-semibold text-slate">Inicio *</label>
+						<input type="datetime-local" id="fechaInicio" name="fechaInicio" class="form-control" required>
+					</div>
+
+					<div class="col-md-3">
+						<label for="fechaFin" class="form-label small fw-semibold text-slate">Fin *</label>
+						<input type="datetime-local" id="fechaFin" name="fechaFin" class="form-control" required>
+					</div>
+
+					<div class="col-md-4">
+						<label for="ordenId" class="form-label small fw-semibold text-slate">Orden de taller asociada (opcional)</label>
+						<select id="ordenId" name="ordenId" class="form-select">
+							<option value="">Sin orden asociada</option>
+							<option th:each="o : ${ordenes}" th:value="${o.id}"
+								th:text="${o.codigoOrden + ' · ' + o.cliente.nombreCompleto + ' [' + o.estado + ']'}">Orden</option>
+						</select>
+					</div>
+
+					<div class="col-md-2 d-flex align-items-end">
+						<button type="submit" class="btn btn-gold w-100">
+							<i class="bi bi-calendar-check me-1"></i>Agendar
+						</button>
+					</div>
+				</form>
+			</div>
+		</section>
+
+		<!-- Tabla de citas agendadas -->
+		<section class="jp-card">
+			<div class="jp-card-header d-flex justify-content-between align-items-center">
+				<h2 class="h6 jp-serif fw-bold mb-0">Citas Programadas y Sincronizadas</h2>
+				<span class="small text-muted-jp">Zona horaria: America/Bogota</span>
+			</div>
+			<div class="table-responsive">
+				<table class="table jp-table mb-0">
+					<thead>
+						<tr>
+							<th>Horario</th>
+							<th>Cita / Tipo</th>
+							<th>Cliente &amp; Asesor</th>
+							<th>Orden</th>
+							<th>Google Event ID</th>
+							<th>Estado</th>
+							<th class="text-end"
+								th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+								Acción
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="c : ${citas}">
+							<td class="small text-nowrap">
+								<div class="fw-semibold"
+									th:text="${#temporals.format(c.fechaInicio, 'yyyy-MM-dd HH:mm')}">2026-12-01 10:00</div>
+								<div class="text-muted-jp"
+									th:text="'hasta ' + ${#temporals.format(c.fechaFin, 'HH:mm')}">11:00</div>
+							</td>
+							<td>
+								<div class="fw-semibold" th:text="${c.titulo}">Título</div>
+								<span class="badge-rol mt-1" th:text="${c.tipoCita}">VALORACION</span>
+							</td>
+							<td class="small">
+								<div class="fw-semibold" th:text="${c.cliente.nombreCompleto}">Cliente</div>
+								<div class="text-muted-jp" th:text="'Asesor: ' + ${c.asesor.nombreCompleto}">Asesor</div>
+							</td>
+							<td class="small">
+								<code th:if="${c.orden != null}" style="color: var(--jp-charcoal);"
+									th:text="${c.orden.codigoOrden}">ORD-00001</code>
+								<span th:if="${c.orden == null}" class="text-muted-jp">—</span>
+							</td>
+							<td class="small">
+								<code style="color: var(--jp-slate);"
+									th:text="${c.googleEventId != null ? c.googleEventId : 'SIN_ID'}">GCAL-LOCAL-12345678</code>
+							</td>
+							<td>
+								<span class="badge-estado" th:classappend="'badge-estado-' + ${c.estado}"
+									th:text="${c.estado}">AGENDADA</span>
+							</td>
+							<td class="text-end"
+								th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+								<form th:if="${c.estado == 'AGENDADA'}"
+									th:action="@{/citas/cancelar/{id}(id=${c.id})}" method="post" class="d-inline">
+									<button type="submit" class="btn btn-sm btn-outline-charcoal">
+										<i class="bi bi-x-circle me-1"></i>Cancelar
+									</button>
+								</form>
+								<span th:unless="${c.estado == 'AGENDADA'}" class="small text-muted-jp">—</span>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(citas)}">
+							<td colspan="7" class="text-center py-5 text-muted-jp">
+								<i class="bi bi-calendar-event d-block fs-3 mb-2 text-gold"></i>
+								Aún no existen citas programadas en la agenda.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- Vista en vivo incrustada de Google Calendar -->
+		<section id="calendario-google" class="jp-card mt-4">
+			<div class="jp-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+				<div class="d-flex align-items-center gap-2">
+					<h2 class="h6 jp-serif fw-bold mb-0">
+						<i class="bi bi-calendar3 me-2 text-gold"></i>Vista en Vivo de Google Calendar
+					</h2>
+					<span th:if="${googleCalendarActivo}" class="badge-activo">API conectada</span>
+					<span th:unless="${googleCalendarActivo}" class="badge-inactivo">Modo respaldo local</span>
+				</div>
+				<a th:href="@{/citas}" class="btn btn-sm btn-outline-charcoal">
+					<i class="bi bi-arrow-clockwise me-1"></i>Actualizar vista
+				</a>
+			</div>
+			<div class="p-3 p-md-4">
+				<div class="ratio ratio-16x9" style="min-height: 540px;">
+					<iframe th:src="${calendarEmbedUrl}"
+						style="border: 0; border-radius: 0.375rem;"
+						width="100%"
+						height="600"
+						frameborder="0"
+						scrolling="no"
+						title="Google Calendar JewleryPoint"></iframe>
+				</div>
+				<p class="small text-muted-jp mt-2 mb-0">
+					Calendario vinculado: <code th:text="${calendarId}">primary</code>
+				</p>
+			</div>
+		</section>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

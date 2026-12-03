@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Custodia y Traslados')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('custodia')}"></nav>
+
+	<main class="container py-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.08em;">
+					Bóveda y Seguridad Física
+				</p>
+				<h1 class="h3 jp-serif fw-bold mb-0">Custodia y Traslados de Joyas</h1>
+			</div>
+			<span class="small text-muted-jp" th:text="${#lists.size(ubicaciones)} + ' ubicaciones activas'">0 ubicaciones</span>
+		</div>
+
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<!-- Tarjetas de ubicaciones de custodia -->
+		<section class="row g-3 mb-4">
+			<div class="col-md-4" th:each="ub : ${ubicaciones}">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start mb-2">
+						<code class="fw-bold fs-6" style="color: var(--jp-charcoal);" th:text="${ub.codigo}">BOV-01</code>
+						<span class="badge-rol" th:text="${ub.tipo}">BOVEDA</span>
+					</div>
+					<h2 class="h5 jp-serif fw-bold mb-2" th:text="${ub.nombre}">Bóveda Principal</h2>
+					<p class="small text-muted-jp mb-0">
+						<i class="bi bi-shield-check text-gold me-1"></i>
+						Capacidad máxima: <strong th:text="${ub.capacidadMaxima}">200</strong> piezas
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- Formularios de operación: solo CUSTODIO_BOVEDA y ADMINISTRADOR -->
+		<section class="row g-4 mb-4"
+			th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+			<div class="col-lg-7">
+				<div class="jp-card h-100">
+					<div class="jp-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-arrow-left-right me-2 text-gold"></i>Registrar Traslado de Joya
+						</h2>
+						<span class="small text-muted-jp">Regla REQ-JWL-006: vitrina exige tasación si sale de taller</span>
+					</div>
+					<div class="p-4">
+						<form th:action="@{/custodia/trasladar}" method="post" class="row g-3">
+							<div class="col-12">
+								<label for="joyaId" class="form-label small fw-semibold text-slate">Joya a trasladar *</label>
+								<select id="joyaId" name="joyaId" class="form-select" required>
+									<option value="" disabled selected>Seleccione una pieza del inventario...</option>
+									<option th:each="j : ${joyas}" th:value="${j.id}"
+										th:text="${j.codigoSku + ' · ' + j.nombre + ' [' + j.estado + ' en ' + j.ubicacion.codigo + ']'}">
+										Joya
+									</option>
+								</select>
+							</div>
+
+							<div class="col-md-6">
+								<label for="ubicacionDestinoId" class="form-label small fw-semibold text-slate">Ubicación destino *</label>
+								<select id="ubicacionDestinoId" name="ubicacionDestinoId" class="form-select" required>
+									<option value="" disabled selected>Seleccione ubicación...</option>
+									<option th:each="ub : ${ubicaciones}" th:value="${ub.id}"
+										th:text="${ub.codigo + ' · ' + ub.nombre + ' (' + ub.tipo + ')'}">
+										Ubicación
+									</option>
+								</select>
+							</div>
+
+							<div class="col-md-6">
+								<label for="nuevoEstado" class="form-label small fw-semibold text-slate">Nuevo estado *</label>
+								<select id="nuevoEstado" name="nuevoEstado" class="form-select" required>
+									<option th:each="est : ${estadosTraslado}" th:value="${est}" th:text="${est}">EN_BOVEDA</option>
+								</select>
+							</div>
+
+							<div class="col-12">
+								<label for="observacion" class="form-label small fw-semibold text-slate">Observación del movimiento</label>
+								<input type="text" id="observacion" name="observacion" class="form-control" maxlength="250"
+									placeholder="Ej. Traslado autorizado para exhibición o resguardo nocturno">
+							</div>
+
+							<div class="col-12 d-flex justify-content-end">
+								<button type="submit" class="btn btn-gold px-4">
+									<i class="bi bi-check2-circle me-2"></i>Confirmar Traslado
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-5">
+				<div class="jp-card h-100">
+					<div class="jp-card-header">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-plus-square me-2 text-gold"></i>Nueva Ubicación de Custodia
+						</h2>
+					</div>
+					<div class="p-4">
+						<form th:action="@{/custodia/ubicaciones/guardar}" method="post" class="row g-3">
+							<div class="col-md-5">
+								<label for="codigo" class="form-label small fw-semibold text-slate">Código *</label>
+								<input type="text" id="codigo" name="codigo" class="form-control" maxlength="30"
+									placeholder="Ej. VIT-02" required>
+							</div>
+
+							<div class="col-md-7">
+								<label for="tipo" class="form-label small fw-semibold text-slate">Tipo *</label>
+								<select id="tipo" name="tipo" class="form-select" required>
+									<option value="BOVEDA">BOVEDA</option>
+									<option value="VITRINA">VITRINA</option>
+									<option value="TALLER">TALLER</option>
+								</select>
+							</div>
+
+							<div class="col-12">
+								<label for="nombreUbicacion" class="form-label small fw-semibold text-slate">Nombre *</label>
+								<input type="text" id="nombreUbicacion" name="nombre" class="form-control" maxlength="100"
+									placeholder="Ej. Vitrina Diamantes Norte" required>
+							</div>
+
+							<div class="col-12">
+								<label for="capacidadMaxima" class="form-label small fw-semibold text-slate">Capacidad máxima *</label>
+								<input type="number" id="capacidadMaxima" name="capacidadMaxima" class="form-control"
+									min="1" value="30" required>
+							</div>
+
+							<div class="col-12 d-grid">
+								<button type="submit" class="btn btn-charcoal">
+									<i class="bi bi-safe2 me-2 text-gold"></i>Registrar Ubicación
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Historial de movimientos de custodia -->
+		<section class="jp-card">
+			<div class="jp-card-header d-flex justify-content-between align-items-center">
+				<h2 class="h6 jp-serif fw-bold mb-0">
+					<i class="bi bi-clock-history me-2 text-gold"></i>Historial Reciente de Movimientos (UTC)
+				</h2>
+				<span class="small text-muted-jp" th:text="${#lists.size(movimientos)} + ' registros'">0 registros</span>
+			</div>
+			<div class="table-responsive">
+				<table class="table jp-table mb-0">
+					<thead>
+						<tr>
+							<th>Fecha / Hora (UTC)</th>
+							<th>Responsable</th>
+							<th>Rol</th>
+							<th>Acción</th>
+							<th>Detalle del Movimiento</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="m : ${movimientos}">
+							<td class="small text-nowrap"
+								th:text="${#temporals.format(m.fechaHoraUtc, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01</td>
+							<td class="small fw-semibold" th:text="${m.usuarioCorreo}">custodio@jewlerypoint.com</td>
+							<td>
+								<span class="badge-rol" th:text="${m.rolUsuario}">CUSTODIO_BOVEDA</span>
+							</td>
+							<td>
+								<code class="small" style="color: var(--jp-charcoal);" th:text="${m.accion}">TRASLADO_JOYA</code>
+							</td>
+							<td class="small text-slate" th:text="${m.detalle}">Detalle</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(movimientos)}">
+							<td colspan="5" class="text-center py-4 text-muted-jp">
+								Aún no se han registrado traslados ni nuevas ubicaciones en auditoría.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

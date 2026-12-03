@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Aurelia S.A.S. · Alta Joyería')}"></head>
+
+<body>
+	<nav class="navbar navbar-expand-lg navbar-dark navbar-jp sticky-top">
+		<div class="container">
+			<a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+				<i class="bi bi-gem text-gold me-2"></i>
+				<span>JewleryPoint</span>
+			</a>
+			<button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse"
+				data-bs-target="#jpLandingNav" aria-controls="jpLandingNav" aria-expanded="false"
+				aria-label="Alternar navegación">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="jpLandingNav">
+				<ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+					<li class="nav-item">
+						<a class="nav-link" href="#coleccion">Colección</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" href="#taller">Taller Orfebre</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" href="#garantia">Garantía</a>
+					</li>
+				</ul>
+
+				<div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+					<a th:if="${session.usuarioLogueado == null}" th:href="@{/login}" class="btn btn-gold btn-sm px-3">
+						<i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
+					</a>
+					<a th:if="${session.usuarioLogueado != null}" th:href="@{/dashboard}" class="btn btn-gold btn-sm px-3">
+						<i class="bi bi-speedometer2 me-1"></i>Ir al Panel
+					</a>
+				</div>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Hero Editorial -->
+	<header class="jp-hero py-5">
+		<div class="container py-lg-4">
+			<div class="row align-items-center g-4">
+				<div class="col-lg-7">
+					<p class="jp-hero-eyebrow mb-2">Joyería y Taller Orfebre Aurelia S.A.S.</p>
+					<h1 class="display-5 jp-serif fw-bold text-white mb-3">
+						Alta joyería custodiada con trazabilidad y oficio artesanal
+					</h1>
+					<p class="lead mb-4" style="color: rgba(250, 249, 246, 0.82);">
+						Cada pieza de Aurelia S.A.S. transita desde nuestro taller de orfebrería hasta bóveda y
+						vitrina con registro único de SKU, certificación gemológica 1:1 y seguimiento en tiempo real.
+					</p>
+					<div class="d-flex flex-wrap gap-3">
+						<a href="#coleccion" class="btn btn-gold px-4 py-2">
+							<i class="bi bi-gem me-2"></i>Explorar Vitrina
+						</a>
+						<a th:if="${session.usuarioLogueado == null}" th:href="@{/login}"
+							class="btn btn-outline-gold px-4 py-2 text-light">
+							<i class="bi bi-shield-lock me-2 text-gold"></i>Iniciar Sesión
+						</a>
+						<a th:if="${session.usuarioLogueado != null}" th:href="@{/dashboard}"
+							class="btn btn-outline-gold px-4 py-2 text-light">
+							<i class="bi bi-speedometer2 me-2 text-gold"></i>Ir al Panel
+						</a>
+					</div>
+				</div>
+
+				<div class="col-lg-5">
+					<div class="jp-card overflow-hidden mb-3"
+						style="border-color: rgba(176, 141, 87, 0.55); background-color: #1A1A1A;">
+						<img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=80"
+							alt="Colección Aurelia S.A.S. Alta Joyería"
+							class="w-100"
+							style="height: 230px; object-fit: cover;"
+							onerror="this.onerror=null;this.src='/images/joya-placeholder.svg';">
+					</div>
+					<div class="jp-hero-metrics p-4">
+						<p class="text-uppercase small fw-semibold text-gold mb-3" style="letter-spacing: 0.1em;">
+							Indicadores de Confianza
+						</p>
+						<div class="row g-3 text-center text-sm-start">
+							<div class="col-4 col-sm-12 d-sm-flex align-items-center justify-content-between border-bottom pb-2"
+								style="border-color: rgba(176, 141, 87, 0.25) !important;">
+								<span class="small" style="color: rgba(250, 249, 246, 0.78);">Piezas inventariadas</span>
+								<span class="h4 jp-serif fw-bold text-gold mb-0" th:text="${totalJoyas}">0</span>
+							</div>
+							<div class="col-4 col-sm-12 d-sm-flex align-items-center justify-content-between border-bottom pb-2"
+								style="border-color: rgba(176, 141, 87, 0.25) !important;">
+								<span class="small" style="color: rgba(250, 249, 246, 0.78);">En vitrina activa</span>
+								<span class="h4 jp-serif fw-bold text-gold mb-0" th:text="${totalEnVitrina}">0</span>
+							</div>
+							<div class="col-4 col-sm-12 d-sm-flex align-items-center justify-content-between">
+								<span class="small" style="color: rgba(250, 249, 246, 0.78);">Certificación por pieza</span>
+								<span class="h4 jp-serif fw-bold text-gold mb-0">1 : 1</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<!-- Vitrina Destacada -->
+	<section id="coleccion" class="py-5">
+		<div class="container">
+			<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+				<div>
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						Selección Curada
+					</p>
+					<h2 class="h3 jp-serif fw-bold mb-0">Vitrina Destacada</h2>
+				</div>
+				<span class="small text-muted-jp">
+					Piezas verificadas disponibles en el inventario de Aurelia S.A.S.
+				</span>
+			</div>
+
+			<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+				th:if="${not #lists.isEmpty(joyasDestacadas)}">
+				<div class="col" th:each="j : ${joyasDestacadas}">
+					<article class="jp-card jp-showcase-card h-100 d-flex flex-column overflow-hidden">
+						<img class="card-img-top"
+							style="height: 220px; object-fit: cover; border-bottom: 1px solid var(--jp-border);"
+							th:src="${j.imagenUrl != null && !j.imagenUrl.isEmpty() ? j.imagenUrl : '/images/joya-placeholder.svg'}"
+							th:alt="${j.nombre}"
+							onerror="this.onerror=null;this.src='/images/joya-placeholder.svg';">
+
+						<div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
+							<div>
+								<div class="d-flex justify-content-between align-items-center mb-3">
+									<code class="small fw-semibold" style="color: var(--jp-slate);"
+										th:text="${j.codigoSku}">SKU</code>
+									<span class="badge-estado" th:classappend="'badge-estado-' + ${j.estado}"
+										th:text="${j.estado}">EN_VITRINA</span>
+								</div>
+
+								<p class="text-uppercase small text-gold fw-semibold mb-1"
+									style="letter-spacing: 0.08em;" th:text="${j.categoria.nombre}">Categoría</p>
+								<h3 class="h5 jp-serif fw-bold mb-3" th:text="${j.nombre}">Nombre de la pieza</h3>
+
+								<ul class="list-unstyled small text-slate mb-4">
+									<li class="mb-1">
+										<i class="bi bi-stars text-gold me-2"></i>
+										<span th:text="${j.metal + ' · ' + j.quilataje}">Oro Blanco · 18K</span>
+									</li>
+									<li class="mb-1">
+										<i class="bi bi-speedometer text-gold me-2"></i>
+										<span th:text="${#numbers.formatDecimal(j.pesoGramos, 1, 3)} + ' g'">0.000 g</span>
+									</li>
+									<li>
+										<i class="bi bi-geo-alt text-gold me-2"></i>
+										<span th:text="${j.ubicacion.codigo + ' · ' + j.ubicacion.nombre}">VIT-01</span>
+									</li>
+								</ul>
+							</div>
+
+							<div class="border-top pt-3 d-flex justify-content-between align-items-center"
+								style="border-color: var(--jp-border) !important;">
+								<span class="small text-muted-jp">Valor de catálogo</span>
+								<span class="h5 jp-serif fw-bold mb-0"
+									th:text="'$ ' + ${#numbers.formatDecimal(j.precioVenta, 1, 'POINT', 2, 'COMMA')}">
+									$ 0,00
+								</span>
+							</div>
+						</div>
+					</article>
+				</div>
+			</div>
+
+			<div class="jp-card p-5 text-center" th:if="${#lists.isEmpty(joyasDestacadas)}">
+				<i class="bi bi-gem fs-2 text-gold d-block mb-2"></i>
+				<p class="text-slate mb-0">
+					Próximamente publicaremos nuevas piezas en nuestra vitrina destacada.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- Taller Orfebre y Pilares de Garantía -->
+	<section id="taller" class="py-5 border-top" style="border-color: var(--jp-border) !important; background-color: #FFFFFF;">
+		<div class="container">
+			<div class="row align-items-center g-4 mb-5">
+				<div class="col-lg-6">
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						Oficio y Precisión
+					</p>
+					<h2 class="h3 jp-serif fw-bold mb-3">Taller Orfebre Aurelia</h2>
+					<p class="text-slate mb-0">
+						Nuestros maestros orfebres ejecutan piezas por encargo, engarce de esmeraldas y
+						restauraciones de alta complejidad controlando el peso de metal asignado y el peso final
+						antes de pasar a tasación y vitrina.
+					</p>
+				</div>
+				<div class="col-lg-6">
+					<div class="jp-card p-4" style="background-color: var(--jp-ivory);">
+						<div class="row g-3 text-center">
+							<div class="col-4">
+								<span class="d-block jp-serif fw-bold h5 mb-1">Fabricación</span>
+								<small class="text-muted-jp">Diseño a medida</small>
+							</div>
+							<div class="col-4 border-start border-end" style="border-color: var(--jp-border) !important;">
+								<span class="d-block jp-serif fw-bold h5 mb-1">Engarce</span>
+								<small class="text-muted-jp">Gemas certificadas</small>
+							</div>
+							<div class="col-4">
+								<span class="d-block jp-serif fw-bold h5 mb-1">Reparación</span>
+								<small class="text-muted-jp">Custodia garantizada</small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="garantia" class="pt-3">
+				<div class="text-center mb-4">
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						Estándar Aurelia
+					</p>
+					<h2 class="h3 jp-serif fw-bold mb-0">Pilares del Servicio</h2>
+				</div>
+
+				<div class="row g-4">
+					<div class="col-md-4">
+						<div class="jp-card p-4 h-100 text-center">
+							<div class="jp-pillar-icon mx-auto mb-3">
+								<i class="bi bi-safe2 fs-4 text-gold"></i>
+							</div>
+							<h3 class="h5 jp-serif fw-bold mb-2">Trazabilidad en Bóveda</h3>
+							<p class="small text-slate mb-0">
+								Cada movimiento entre bóveda principal, mesa de orfebrería y vitrina queda auditado
+								con usuario, rol y marca temporal UTC.
+							</p>
+						</div>
+					</div>
+
+					<div class="col-md-4">
+						<div class="jp-card p-4 h-100 text-center">
+							<div class="jp-pillar-icon mx-auto mb-3">
+								<i class="bi bi-hammer fs-4 text-gold"></i>
+							</div>
+							<h3 class="h5 jp-serif fw-bold mb-2">Orfebrería Artesanal</h3>
+							<p class="small text-slate mb-0">
+								Órdenes de trabajo trazadas por maestro orfebre con control de peso asignado, peso
+								final en gramos y agenda de entrega.
+							</p>
+						</div>
+					</div>
+
+					<div class="col-md-4">
+						<div class="jp-card p-4 h-100 text-center">
+							<div class="jp-pillar-icon mx-auto mb-3">
+								<i class="bi bi-patch-check fs-4 text-gold"></i>
+							</div>
+							<h3 class="h5 jp-serif fw-bold mb-2">Certificación 1:1</h3>
+							<p class="small text-slate mb-0">
+								Ninguna pieza recién trabajada ingresa a vitrina comercial sin su certificado único
+								de tasación y pureza verificada.
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<footer class="jp-footer py-4 mt-auto">
+		<div class="container">
+			<div class="row align-items-center gy-3">
+				<div class="col-md-6">
+					<div class="d-flex align-items-center mb-1">
+						<i class="bi bi-gem text-gold me-2"></i>
+						<span class="jp-serif fw-bold text-white">Joyería y Taller Orfebre Aurelia S.A.S.</span>
+					</div>
+					<p class="small mb-0" style="color: rgba(250, 249, 246, 0.7);">
+						JewleryPoint · Plataforma integral de custodia, orfebrería y tasación.
+					</p>
+				</div>
+				<div class="col-md-6 text-md-end">
+					<a href="#coleccion" class="text-decoration-none small me-3" style="color: rgba(250, 249, 246, 0.8);">
+						Colección
+					</a>
+					<a href="#taller" class="text-decoration-none small me-3" style="color: rgba(250, 249, 246, 0.8);">
+						Taller
+					</a>
+					<a th:if="${session.usuarioLogueado == null}" th:href="@{/login}"
+						class="text-decoration-none small text-gold fw-semibold">
+						Portal Corporativo
+					</a>
+					<a th:if="${session.usuarioLogueado != null}" th:href="@{/dashboard}"
+						class="text-decoration-none small text-gold fw-semibold">
+						Panel Operativo
+					</a>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>
