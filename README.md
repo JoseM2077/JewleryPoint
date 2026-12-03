@@ -16,6 +16,8 @@
 
 En una joyería con taller propio, el control manual de piezas de oro, platino y gemas genera riesgos críticos: pérdida de trazabilidad entre bóveda, mesa de orfebrería y vitrina; paso a exhibición de piezas sin certificación técnica; falta de control sobre la merma de metal en fabricación; y cruces en la agenda de citas con clientes.
 
+Creado por **Jose Arias y Luis Muñoz**
+
 **JewleryPoint** nace con el objetivo de **digitalizar, auditar y blindar toda la operación diaria de una casa de alta joyería** en una aplicación web segura, sobria y trazable de extremo a extremo:
 
 - **Custodia controlada:** impedir que ninguna pieza recién trabajada pase a vitrina comercial sin un certificado de tasación único (`1:1`).
