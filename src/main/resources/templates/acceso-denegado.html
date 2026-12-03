@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Acceso Denegado (403)')}"></head>
+
+<body>
+	<nav th:if="${session.usuarioLogueado != null}" th:replace="~{fragments/layout :: navbar('denegado')}"></nav>
+
+	<main class="container py-5">
+		<div class="row justify-content-center">
+			<div class="col-md-8 col-lg-6">
+				<div class="jp-card p-5 text-center">
+					<div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+						style="width: 68px; height: 68px; background-color: #F9ECEC; border: 1px solid #DEB3B3;">
+						<i class="bi bi-shield-lock fs-2" style="color: #8E2424;"></i>
+					</div>
+					<p class="text-uppercase small fw-bold text-muted-jp mb-1" style="letter-spacing: 0.12em;">
+						Error HTTP 403
+					</p>
+					<h1 class="h3 jp-serif fw-bold mb-3">Acceso Denegado</h1>
+					<p class="text-slate mb-4">
+						Tu rol actual
+						<span class="badge-rol mx-1" th:if="${session.usuarioLogueado != null}"
+							th:text="${session.usuarioLogueado.rol.name()}">ROL</span>
+						no tiene permisos para acceder al módulo solicitado. Este intento quedó registrado en la
+						pista de auditoría del sistema.
+					</p>
+					<a class="btn btn-charcoal px-4" th:href="@{/dashboard}">
+						<i class="bi bi-arrow-left me-2 text-gold"></i>Volver al Dashboard
+					</a>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

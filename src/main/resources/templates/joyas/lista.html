@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Catálogo de Joyas')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('joyas')}"></nav>
+
+	<main class="container py-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.08em;">
+					Inventario y Custodia
+				</p>
+				<h1 class="h3 jp-serif fw-bold mb-0">Catálogo de Joyas</h1>
+			</div>
+			<span class="small text-muted-jp" th:text="${#lists.size(joyas)} + ' piezas encontradas'">0 piezas</span>
+		</div>
+
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<!-- Filtros dinámicos (REQ-JWL-014) -->
+		<section class="jp-card p-3 p-md-4 mb-4">
+			<form th:action="@{/joyas}" method="get" class="row g-3 align-items-end">
+				<div class="col-md-3">
+					<label for="filtroCategoria" class="form-label small fw-semibold text-slate">Categoría</label>
+					<select id="filtroCategoria" name="categoriaId" class="form-select">
+						<option value="">Todas las categorías</option>
+						<option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}"
+							th:selected="${categoriaId != null and categoriaId == cat.id}">Categoría</option>
+					</select>
+				</div>
+
+				<div class="col-md-3">
+					<label for="filtroMetal" class="form-label small fw-semibold text-slate">Tipo de metal</label>
+					<input type="text" id="filtroMetal" name="metal" class="form-control" list="metalesSugeridos"
+						th:value="${metal}" placeholder="Oro Amarillo, Platino...">
+					<datalist id="metalesSugeridos">
+						<option value="Oro Amarillo"></option>
+						<option value="Oro Blanco"></option>
+						<option value="Oro Rosa"></option>
+						<option value="Platino"></option>
+						<option value="Plata 925"></option>
+					</datalist>
+				</div>
+
+				<div class="col-md-2">
+					<label for="filtroEstado" class="form-label small fw-semibold text-slate">Estado</label>
+					<select id="filtroEstado" name="estado" class="form-select">
+						<option value="">Todos</option>
+						<option th:each="est : ${estados}" th:value="${est}" th:text="${est}"
+							th:selected="${estado != null and estado == est}">ESTADO</option>
+					</select>
+				</div>
+
+				<div class="col-md-2">
+					<label for="filtroUbicacion" class="form-label small fw-semibold text-slate">Ubicación</label>
+					<select id="filtroUbicacion" name="ubicacionId" class="form-select">
+						<option value="">Todas</option>
+						<option th:each="ub : ${ubicaciones}" th:value="${ub.id}"
+							th:text="${ub.codigo + ' · ' + ub.nombre}"
+							th:selected="${ubicacionId != null and ubicacionId == ub.id}">Ubicación</option>
+					</select>
+				</div>
+
+				<div class="col-md-2 d-flex gap-2">
+					<button type="submit" class="btn btn-charcoal flex-grow-1">
+						<i class="bi bi-funnel me-1 text-gold"></i>Filtrar
+					</button>
+					<a th:href="@{/joyas}" class="btn btn-outline-charcoal" title="Limpiar filtros">
+						<i class="bi bi-x-lg"></i>
+					</a>
+				</div>
+			</form>
+		</section>
+
+		<!-- Registro de nueva joya: solo CUSTODIO_BOVEDA y ADMINISTRADOR (REQ-JWL-004) -->
+		<section class="jp-card mb-4"
+			th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+			<div class="jp-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+				<h2 class="h6 jp-serif fw-bold mb-0">
+					<i class="bi bi-plus-square me-2 text-gold"></i>Registrar Nueva Joya en Inventario
+				</h2>
+				<span class="small text-muted-jp">El código SKU debe ser único en la base de datos</span>
+			</div>
+			<div class="p-4">
+				<form th:action="@{/joyas/guardar}" method="post" class="row g-3">
+					<div class="col-md-3">
+						<label for="codigoSku" class="form-label small fw-semibold text-slate">Código SKU *</label>
+						<input type="text" id="codigoSku" name="codigoSku" class="form-control" maxlength="50"
+							placeholder="Ej. JWL-ORO-099" required>
+					</div>
+
+					<div class="col-md-5">
+						<label for="nombre" class="form-label small fw-semibold text-slate">Nombre de la pieza *</label>
+						<input type="text" id="nombre" name="nombre" class="form-control" maxlength="150"
+							placeholder="Ej. Anillo Esmeralda Real 18K" required>
+					</div>
+
+					<div class="col-md-4">
+						<label for="categoriaId" class="form-label small fw-semibold text-slate">Categoría *</label>
+						<select id="categoriaId" name="categoriaId" class="form-select" required>
+							<option value="" disabled selected>Seleccione categoría...</option>
+							<option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}">Categoría</option>
+						</select>
+					</div>
+
+					<div class="col-md-3">
+						<label for="metal" class="form-label small fw-semibold text-slate">Metal *</label>
+						<input type="text" id="metal" name="metal" class="form-control" maxlength="60"
+							list="metalesSugeridos" placeholder="Oro Amarillo" required>
+					</div>
+
+					<div class="col-md-2">
+						<label for="quilataje" class="form-label small fw-semibold text-slate">Quilataje *</label>
+						<input type="text" id="quilataje" name="quilataje" class="form-control" maxlength="30"
+							placeholder="18K" required>
+					</div>
+
+					<div class="col-md-2">
+						<label for="pesoGramos" class="form-label small fw-semibold text-slate">Peso (g) *</label>
+						<input type="number" id="pesoGramos" name="pesoGramos" class="form-control" step="0.001"
+							min="0.01" placeholder="5.250" required>
+					</div>
+
+					<div class="col-md-2">
+						<label for="precioVenta" class="form-label small fw-semibold text-slate">Precio venta *</label>
+						<input type="number" id="precioVenta" name="precioVenta" class="form-control" step="0.01"
+							min="0" placeholder="4500000" required>
+					</div>
+
+					<div class="col-md-3">
+						<label for="ubicacionId" class="form-label small fw-semibold text-slate">Ubicación de custodia *</label>
+						<select id="ubicacionId" name="ubicacionId" class="form-select" required>
+							<option value="" disabled selected>Seleccione ubicación...</option>
+							<option th:each="ub : ${ubicaciones}" th:value="${ub.id}"
+								th:text="${ub.codigo + ' · ' + ub.nombre}">Ubicación</option>
+						</select>
+					</div>
+
+					<div class="col-md-3">
+						<label for="estado" class="form-label small fw-semibold text-slate">Estado inicial</label>
+						<select id="estado" name="estado" class="form-select">
+							<option th:each="est : ${estados}" th:value="${est}" th:text="${est}"
+								th:selected="${est == 'EN_BOVEDA'}">EN_BOVEDA</option>
+						</select>
+					</div>
+
+					<div class="col-md-6">
+						<label for="imagenUrl" class="form-label small fw-semibold text-slate">URL de Fotografía (opcional)</label>
+						<input type="text" id="imagenUrl" name="imagenUrl" class="form-control" maxlength="500"
+							placeholder="https://... (si queda vacío usa respaldo local)">
+					</div>
+
+					<div class="col-md-3 d-flex align-items-end justify-content-md-end">
+						<button type="submit" class="btn btn-gold w-100">
+							<i class="bi bi-gem me-2"></i>Registrar Joya
+						</button>
+					</div>
+				</form>
+			</div>
+		</section>
+
+		<!-- Tabla de inventario -->
+		<section class="jp-card">
+			<div class="table-responsive">
+				<table class="table jp-table mb-0">
+					<thead>
+						<tr>
+							<th>Foto</th>
+							<th>SKU</th>
+							<th>Nombre</th>
+							<th>Categoría</th>
+							<th>Metal / Quilataje</th>
+							<th class="text-end">Peso (g)</th>
+							<th class="text-end">Precio Venta</th>
+							<th>Ubicación</th>
+							<th>Estado</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="j : ${joyas}">
+							<td>
+								<img class="rounded"
+									style="width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--jp-border);"
+									th:src="${j.imagenUrl != null && !j.imagenUrl.isEmpty() ? j.imagenUrl : '/images/joya-placeholder.svg'}"
+									th:alt="${j.nombre}"
+									onerror="this.onerror=null;this.src='/images/joya-placeholder.svg';">
+							</td>
+							<td>
+								<code class="fw-semibold" style="color: var(--jp-charcoal);" th:text="${j.codigoSku}">SKU</code>
+							</td>
+							<td class="fw-semibold" th:text="${j.nombre}">Nombre de joya</td>
+							<td class="small" th:text="${j.categoria.nombre}">Categoría</td>
+							<td class="small">
+								<span th:text="${j.metal}">Metal</span>
+								<span class="text-muted-jp" th:text="' · ' + ${j.quilataje}">18K</span>
+							</td>
+							<td class="text-end small" th:text="${#numbers.formatDecimal(j.pesoGramos, 1, 3)}">0.000</td>
+							<td class="text-end small fw-semibold"
+								th:text="'$ ' + ${#numbers.formatDecimal(j.precioVenta, 1, 'POINT', 2, 'COMMA')}">$ 0,00</td>
+							<td class="small">
+								<span class="fw-semibold" th:text="${j.ubicacion.codigo}">BOV-01</span>
+								<span class="text-muted-jp" th:text="' · ' + ${j.ubicacion.nombre}">Bóveda</span>
+							</td>
+							<td>
+								<span class="badge-estado" th:classappend="'badge-estado-' + ${j.estado}"
+									th:text="${j.estado}">EN_BOVEDA</span>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(joyas)}">
+							<td colspan="9" class="text-center py-5 text-muted-jp">
+								<i class="bi bi-gem d-block fs-3 mb-2 text-gold"></i>
+								No se encontraron joyas que coincidan con los filtros seleccionados.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

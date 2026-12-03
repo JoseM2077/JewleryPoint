@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Clientes')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('clientes')}"></nav>
+
+	<main class="container py-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.08em;">
+					Relación Comercial
+				</p>
+				<h1 class="h3 jp-serif fw-bold mb-0">Directorio de Clientes</h1>
+			</div>
+		</div>
+
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<div class="jp-card p-3 p-md-4 mb-4">
+			<form th:action="@{/clientes}" method="get" class="row g-2 align-items-center">
+				<div class="col-md-8">
+					<div class="input-group">
+						<span class="input-group-text bg-white text-muted-jp">
+							<i class="bi bi-search"></i>
+						</span>
+						<input type="search" name="q" class="form-control" th:value="${q}"
+							placeholder="Buscar cliente por nombre completo o número de documento...">
+					</div>
+				</div>
+				<div class="col-md-4 d-flex gap-2">
+					<button type="submit" class="btn btn-charcoal flex-grow-1">
+						<i class="bi bi-funnel me-1 text-gold"></i>Buscar
+					</button>
+					<a th:if="${q != null and !#strings.isEmpty(q)}" th:href="@{/clientes}"
+						class="btn btn-outline-charcoal">Limpiar</a>
+				</div>
+			</form>
+		</div>
+
+		<div class="row g-4">
+			<div class="col-lg-4">
+				<div class="jp-card">
+					<div class="jp-card-header">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-person-vcard me-2 text-gold"></i>Registrar Cliente
+						</h2>
+					</div>
+					<div class="p-4">
+						<form th:action="@{/clientes/guardar}" method="post">
+							<div class="mb-3">
+								<label for="documento" class="form-label small fw-semibold text-slate">Documento *</label>
+								<input type="text" id="documento" name="documento" class="form-control" maxlength="40"
+									placeholder="Ej. 1020304055" required>
+							</div>
+
+							<div class="mb-3">
+								<label for="nombreCompleto" class="form-label small fw-semibold text-slate">Nombre completo *</label>
+								<input type="text" id="nombreCompleto" name="nombreCompleto" class="form-control"
+									maxlength="120" placeholder="Ej. Mariana Vélez Castro" required>
+							</div>
+
+							<div class="mb-3">
+								<label for="telefono" class="form-label small fw-semibold text-slate">Teléfono *</label>
+								<input type="text" id="telefono" name="telefono" class="form-control" maxlength="30"
+									placeholder="Ej. 3101234567" required>
+							</div>
+
+							<div class="mb-3">
+								<label for="correo" class="form-label small fw-semibold text-slate">Correo electrónico *</label>
+								<input type="email" id="correo" name="correo" class="form-control" maxlength="150"
+									placeholder="cliente@correo.com" required>
+							</div>
+
+							<div class="mb-4">
+								<label for="direccion" class="form-label small fw-semibold text-slate">Dirección</label>
+								<input type="text" id="direccion" name="direccion" class="form-control" maxlength="200"
+									placeholder="Opcional">
+							</div>
+
+							<div class="d-grid">
+								<button type="submit" class="btn btn-gold">
+									<i class="bi bi-save me-2"></i>Guardar Cliente
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-8">
+				<div class="jp-card">
+					<div class="jp-card-header d-flex justify-content-between align-items-center">
+						<h2 class="h6 jp-serif fw-bold mb-0">Clientes Registrados</h2>
+						<span class="small text-muted-jp" th:text="${#lists.size(clientes)} + ' resultados'">0 resultados</span>
+					</div>
+					<div class="table-responsive">
+						<table class="table jp-table mb-0">
+							<thead>
+								<tr>
+									<th>Documento</th>
+									<th>Nombre Completo</th>
+									<th>Teléfono</th>
+									<th>Correo</th>
+									<th>Dirección</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="c : ${clientes}">
+									<td class="fw-semibold small" th:text="${c.documento}">1010203040</td>
+									<td th:text="${c.nombreCompleto}">Cliente</td>
+									<td class="small" th:text="${c.telefono}">3100000000</td>
+									<td class="small" th:text="${c.correo}">correo@dominio.com</td>
+									<td class="small text-muted-jp"
+										th:text="${c.direccion != null ? c.direccion : '—'}">—</td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(clientes)}">
+									<td colspan="5" class="text-center py-4 text-muted-jp">
+										No se encontraron clientes para los criterios ingresados.
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

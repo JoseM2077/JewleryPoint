@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Usuarios y Roles')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('usuarios')}"></nav>
+
+	<main class="container py-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.08em;">
+					Administración de Seguridad
+				</p>
+				<h1 class="h3 jp-serif fw-bold mb-0">Usuarios y Roles del Sistema</h1>
+			</div>
+			<span class="badge-rol">Acceso exclusivo ADMINISTRADOR</span>
+		</div>
+
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<div class="row g-4">
+			<div class="col-lg-4">
+				<div class="jp-card">
+					<div class="jp-card-header">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-person-plus me-2 text-gold"></i>Registrar Nuevo Usuario
+						</h2>
+					</div>
+					<div class="p-4">
+						<form th:action="@{/admin/usuarios/guardar}" method="post">
+							<div class="mb-3">
+								<label for="nombreCompleto" class="form-label small fw-semibold text-slate">Nombre completo</label>
+								<input type="text" id="nombreCompleto" name="nombreCompleto" class="form-control"
+									maxlength="120" placeholder="Ej. Laura Gómez" required>
+							</div>
+
+							<div class="mb-3">
+								<label for="correo" class="form-label small fw-semibold text-slate">Correo electrónico</label>
+								<input type="email" id="correo" name="correo" class="form-control" maxlength="150"
+									placeholder="laura@jewlerypoint.com" required>
+							</div>
+
+							<div class="mb-3">
+								<label for="password" class="form-label small fw-semibold text-slate">Contraseña</label>
+								<input type="password" id="password" name="password" class="form-control" minlength="6"
+									placeholder="Mínimo 6 caracteres" required>
+							</div>
+
+							<div class="mb-4">
+								<label for="rol" class="form-label small fw-semibold text-slate">Rol autorizado</label>
+								<select id="rol" name="rol" class="form-select" required>
+									<option value="" disabled selected>Seleccione un rol...</option>
+									<option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name()}">ROL</option>
+								</select>
+							</div>
+
+							<div class="d-grid">
+								<button type="submit" class="btn btn-gold">
+									<i class="bi bi-check2-circle me-2"></i>Guardar Usuario
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-8">
+				<div class="jp-card">
+					<div class="jp-card-header d-flex justify-content-between align-items-center">
+						<h2 class="h6 jp-serif fw-bold mb-0">Cuentas Registradas</h2>
+						<span class="small text-muted-jp" th:text="${#lists.size(usuarios)} + ' usuarios'">0 usuarios</span>
+					</div>
+					<div class="table-responsive">
+						<table class="table jp-table mb-0">
+							<thead>
+								<tr>
+									<th>#</th>
+									<th>Nombre</th>
+									<th>Correo</th>
+									<th>Rol</th>
+									<th>Estado</th>
+									<th class="text-end">Acción</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="u : ${usuarios}">
+									<td class="text-muted-jp small" th:text="${u.id}">1</td>
+									<td class="fw-semibold" th:text="${u.nombreCompleto}">Nombre</td>
+									<td class="small" th:text="${u.correo}">correo@jewlerypoint.com</td>
+									<td>
+										<span class="badge-rol" th:text="${u.rol.name()}">ROL</span>
+									</td>
+									<td>
+										<span th:if="${u.activo}" class="badge-activo">Activo</span>
+										<span th:unless="${u.activo}" class="badge-inactivo">Inactivo</span>
+									</td>
+									<td class="text-end">
+										<form th:action="@{/admin/usuarios/toggle/{id}(id=${u.id})}" method="post"
+											class="d-inline">
+											<button type="submit" class="btn btn-sm btn-outline-charcoal">
+												<i class="bi bi-arrow-repeat me-1"></i>
+												<span th:text="${u.activo ? 'Desactivar' : 'Activar'}">Cambiar</span>
+											</button>
+										</form>
+									</td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(usuarios)}">
+									<td colspan="6" class="text-center py-4 text-muted-jp">
+										No hay usuarios registrados en el sistema.
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

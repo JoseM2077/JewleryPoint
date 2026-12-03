@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Panel Principal')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+
+	<main class="container py-4 py-md-5">
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<section class="jp-card p-4 p-md-5 mb-4">
+			<div class="row align-items-center g-3">
+				<div class="col-lg-8">
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						Panel Operativo · Aurelia S.A.S.
+					</p>
+					<h1 class="h2 jp-serif fw-bold mb-2">
+						Bienvenido,
+						<span th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.nombreCompleto : 'Usuario'}">Usuario</span>
+					</h1>
+					<p class="text-slate mb-0">
+						Sesión iniciada bajo el perfil
+						<span class="badge-rol ms-1" th:if="${session.usuarioLogueado != null}"
+							th:text="${session.usuarioLogueado.rol.name()}">ROL</span>.
+						Todas las acciones críticas quedan registradas en auditoría UTC.
+					</p>
+				</div>
+				<div class="col-lg-4 text-lg-end">
+					<a class="btn btn-gold" th:href="@{/joyas}">
+						<i class="bi bi-search me-2"></i>Explorar Catálogo
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="row g-3 mb-4">
+			<div class="col-md-4">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Joyas Inventariadas</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalJoyas}">0</div>
+						</div>
+						<i class="bi bi-gem fs-2 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Piezas registradas con código SKU único</p>
+				</div>
+			</div>
+
+			<div class="col-md-4">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Clientes Registrados</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalClientes}">0</div>
+						</div>
+						<i class="bi bi-people fs-2 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Base de clientes con documento y correo único</p>
+				</div>
+			</div>
+
+			<div class="col-md-4">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Cuentas del Sistema</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalUsuarios}">0</div>
+						</div>
+						<i class="bi bi-shield-check fs-2 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Usuarios distribuidos en los 5 roles operativos</p>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2 class="h5 jp-serif fw-bold mb-3">Accesos rápidos habilitados</h2>
+			<div class="row g-3" th:if="${session.usuarioLogueado != null}">
+				<div class="col-md-4">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-box-seam fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Catálogo y Custodia de Joyas</h3>
+							</div>
+							<p class="small text-slate mb-3"
+								th:if="${session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+								Consulta el inventario filtrado y registra nuevas joyas validando código SKU único.
+							</p>
+							<p class="small text-slate mb-3"
+								th:unless="${session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+								Consulta el catálogo filtrado por categoría, metal, estado y ubicación de custodia.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/joyas}">
+								Ir al Catálogo <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR' or session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-safe2 fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Custodia y Traslados</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Administra bóveda, vitrina y taller validando que ninguna pieza sin tasación pase a vitrina.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/custodia}">
+								Abrir Custodia <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'MAESTRO_ORFEBRE' or session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR' or session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-hammer fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Órdenes de Taller</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Gestiona fabricación, reparación y engarce con control de peso asignado, peso final y merma.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/taller}">
+								Ir a Taller <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR' or session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-calendar-event fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Agenda de Citas</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Programa citas comerciales sin solapamientos y sincroniza eventos con Google Calendar.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/citas}">
+								Ver Agenda <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR' or session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-patch-check fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Tasación y Certificados 1:1</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Emite certificados únicos inmutables para piezas listas y supervisa alertas de merma CR-001.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-gold" th:href="@{/tasacion}">
+								Ir a Tasación <i class="bi bi-arrow-right ms-1"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-journal-text fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Bitácora de Auditoría UTC</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Consulta trazabilidad inmutable de eventos en modo solo lectura filtrada por usuario, entidad o fecha.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/auditoria}">
+								Consultar Bitácora <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4"
+					th:if="${session.usuarioLogueado.rol.name() == 'ASESOR_COMERCIAL' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-people fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Gestión de Clientes</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Busca clientes por documento o nombre y registra nuevos perfiles comerciales.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/clientes}">
+								Ir a Clientes <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4" th:if="${session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-person-gear fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Usuarios y Roles</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Administra credenciales BCrypt, asignación de los 5 roles y estado activo/inactivo.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-gold" th:href="@{/admin/usuarios}">
+								Administrar Usuarios <i class="bi bi-arrow-right ms-1"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4" th:if="${session.usuarioLogueado.rol.name() == 'ADMINISTRADOR'}">
+					<div class="jp-card p-4 h-100 d-flex flex-column justify-content-between">
+						<div>
+							<div class="d-flex align-items-center mb-2">
+								<i class="bi bi-tags fs-4 text-gold me-2"></i>
+								<h3 class="h6 jp-serif fw-bold mb-0">Categorías y Resumen</h3>
+							</div>
+							<p class="small text-slate mb-3">
+								Visualiza métricas consolidadas de inventario, taller, certificados y gestiona categorías.
+							</p>
+						</div>
+						<div>
+							<a class="btn btn-sm btn-charcoal" th:href="@{/admin/categorias}">
+								Ver Resumen <i class="bi bi-arrow-right ms-1 text-gold"></i>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

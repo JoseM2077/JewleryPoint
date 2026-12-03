@@ -1,0 +1,370 @@
+:root {
+	--jp-charcoal: #1A1A1A;
+	--jp-charcoal-soft: #2B2B2B;
+	--jp-ivory: #FAF9F6;
+	--jp-surface: #FFFFFF;
+	--jp-gold: #B08D57;
+	--jp-gold-dark: #8F6F3E;
+	--jp-gold-soft: #F5EFE4;
+	--jp-slate: #4A4A4A;
+	--jp-muted: #767169;
+	--jp-border: #E5DFD3;
+	--jp-table-head: #F3EFE7;
+}
+
+body {
+	background-color: var(--jp-ivory);
+	color: var(--jp-charcoal);
+	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	min-height: 100vh;
+}
+
+.jp-serif {
+	font-family: Georgia, 'Times New Roman', serif;
+	letter-spacing: 0.02em;
+}
+
+.text-gold {
+	color: var(--jp-gold) !important;
+}
+
+.text-slate {
+	color: var(--jp-slate) !important;
+}
+
+.text-muted-jp {
+	color: var(--jp-muted) !important;
+}
+
+/* Barra de navegación carbón profundo */
+.navbar-jp {
+	background-color: var(--jp-charcoal);
+	border-bottom: 2px solid var(--jp-gold);
+}
+
+.navbar-jp .navbar-brand {
+	color: var(--jp-ivory);
+	font-family: Georgia, 'Times New Roman', serif;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+}
+
+.navbar-jp .navbar-brand:hover {
+	color: var(--jp-gold);
+}
+
+.navbar-jp .nav-link {
+	color: rgba(250, 249, 246, 0.78);
+	font-size: 0.94rem;
+	padding: 0.5rem 0.9rem;
+	border-bottom: 2px solid transparent;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.navbar-jp .nav-link:hover,
+.navbar-jp .nav-link.active {
+	color: var(--jp-gold);
+	border-bottom-color: var(--jp-gold);
+}
+
+/* Tarjetas editoriales */
+.jp-card {
+	background-color: var(--jp-surface);
+	border: 1px solid var(--jp-border);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 10px rgba(26, 26, 26, 0.04);
+}
+
+.jp-card-header {
+	background-color: transparent;
+	border-bottom: 1px solid var(--jp-border);
+	padding: 1rem 1.25rem;
+}
+
+.jp-kpi-card {
+	background-color: var(--jp-surface);
+	border: 1px solid var(--jp-border);
+	border-top: 3px solid var(--jp-gold);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 10px rgba(26, 26, 26, 0.04);
+}
+
+.jp-kpi-value {
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 2.1rem;
+	font-weight: 600;
+	color: var(--jp-charcoal);
+	line-height: 1.1;
+}
+
+/* Botones personalizados carbón y dorado envejecido */
+.btn-gold {
+	background-color: var(--jp-gold);
+	border-color: var(--jp-gold);
+	color: #FFFFFF;
+	font-weight: 500;
+}
+
+.btn-gold:hover,
+.btn-gold:focus-visible {
+	background-color: var(--jp-gold-dark);
+	border-color: var(--jp-gold-dark);
+	color: #FFFFFF;
+}
+
+.btn-charcoal {
+	background-color: var(--jp-charcoal);
+	border-color: var(--jp-charcoal);
+	color: var(--jp-ivory);
+	font-weight: 500;
+}
+
+.btn-charcoal:hover,
+.btn-charcoal:focus-visible {
+	background-color: var(--jp-charcoal-soft);
+	border-color: var(--jp-charcoal-soft);
+	color: var(--jp-gold);
+}
+
+.btn-outline-charcoal {
+	background-color: transparent;
+	border: 1px solid var(--jp-charcoal);
+	color: var(--jp-charcoal);
+	font-weight: 500;
+}
+
+.btn-outline-charcoal:hover,
+.btn-outline-charcoal:focus-visible {
+	background-color: var(--jp-charcoal);
+	border-color: var(--jp-charcoal);
+	color: var(--jp-ivory);
+}
+
+.btn-outline-gold {
+	background-color: transparent;
+	border: 1px solid var(--jp-gold);
+	color: var(--jp-gold-dark);
+	font-weight: 500;
+}
+
+.btn-outline-gold:hover,
+.btn-outline-gold:focus-visible {
+	background-color: var(--jp-gold);
+	border-color: var(--jp-gold);
+	color: #FFFFFF;
+}
+
+/* Formularios sin foco azul genérico */
+.form-control,
+.form-select {
+	border-color: var(--jp-border);
+	background-color: #FFFFFF;
+	color: var(--jp-charcoal);
+}
+
+.form-control:focus,
+.form-select:focus {
+	border-color: var(--jp-gold);
+	box-shadow: 0 0 0 0.2rem rgba(176, 141, 87, 0.22);
+}
+
+/* Tablas editoriales */
+.jp-table thead th {
+	background-color: var(--jp-table-head);
+	color: var(--jp-slate);
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	border-bottom: 1px solid var(--jp-border);
+	padding-top: 0.8rem;
+	padding-bottom: 0.8rem;
+}
+
+.jp-table tbody td {
+	border-color: var(--jp-border);
+	vertical-align: middle;
+	padding-top: 0.78rem;
+	padding-bottom: 0.78rem;
+}
+
+/* Insignias de estado de joyas */
+.badge-estado {
+	display: inline-block;
+	padding: 0.35rem 0.65rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	border: 1px solid transparent;
+}
+
+.badge-estado-EN_BOVEDA {
+	background-color: var(--jp-charcoal);
+	color: #E8D5B5;
+	border-color: var(--jp-gold);
+}
+
+.badge-estado-EN_VITRINA {
+	background-color: var(--jp-gold-soft);
+	color: #7A5B2C;
+	border-color: var(--jp-gold);
+}
+
+.badge-estado-EN_TALLER {
+	background-color: #ECE9E2;
+	color: var(--jp-slate);
+	border-color: #C7C0B4;
+}
+
+.badge-estado-ENTREGADA {
+	background-color: #E7EFEA;
+	color: #234B32;
+	border-color: #9BBFA8;
+}
+
+.badge-estado-LISTA_TASACION {
+	background-color: #F4EFE1;
+	color: #6B4F1D;
+	border-color: #C7A46B;
+}
+
+/* Insignias de órdenes de taller y citas */
+.badge-estado-PENDIENTE {
+	background-color: #EFECE6;
+	color: var(--jp-slate);
+	border-color: #C8C1B4;
+}
+
+.badge-estado-EN_PROCESO {
+	background-color: var(--jp-gold-soft);
+	color: #7A5B2C;
+	border-color: var(--jp-gold);
+}
+
+.badge-estado-FINALIZADA,
+.badge-estado-COMPLETADA {
+	background-color: #E7EFEA;
+	color: #234B32;
+	border-color: #9BBFA8;
+}
+
+.badge-estado-AGENDADA {
+	background-color: var(--jp-charcoal);
+	color: #E8D5B5;
+	border-color: var(--jp-gold);
+}
+
+.badge-estado-CANCELADA {
+	background-color: #F4E6E6;
+	color: #7D2626;
+	border-color: #D9B2B2;
+}
+
+/* Insignias de roles y usuarios */
+.badge-rol {
+	display: inline-block;
+	padding: 0.28rem 0.6rem;
+	border-radius: 0.25rem;
+	font-size: 0.74rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	background-color: var(--jp-gold-soft);
+	color: var(--jp-gold-dark);
+	border: 1px solid rgba(176, 141, 87, 0.45);
+}
+
+.badge-activo {
+	background-color: #E7EFEA;
+	color: #234B32;
+	border: 1px solid #9BBFA8;
+	padding: 0.28rem 0.6rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.badge-inactivo {
+	background-color: #F4E6E6;
+	color: #7D2626;
+	border: 1px solid #D9B2B2;
+	padding: 0.28rem 0.6rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+/* Alertas editoriales */
+.alert-jp-success {
+	background-color: #EDF4EF;
+	border: 1px solid #A8C9B3;
+	border-left: 4px solid #2D5F40;
+	color: #1F442E;
+}
+
+.alert-jp-danger {
+	background-color: #F9ECEC;
+	border: 1px solid #DEB3B3;
+	border-left: 4px solid #8E2424;
+	color: #6B1B1B;
+}
+
+.jp-quick-btn {
+	text-align: left;
+	border: 1px solid var(--jp-border);
+	background-color: var(--jp-ivory);
+	color: var(--jp-charcoal);
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jp-quick-btn:hover {
+	border-color: var(--jp-gold);
+	background-color: var(--jp-gold-soft);
+	color: var(--jp-charcoal);
+}
+
+/* Landing page editorial */
+.jp-hero {
+	background: linear-gradient(135deg, #1A1A1A 0%, #26231F 100%);
+	border-bottom: 3px solid var(--jp-gold);
+}
+
+.jp-hero-eyebrow {
+	color: var(--jp-gold);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.jp-hero-metrics {
+	background-color: rgba(250, 249, 246, 0.05);
+	border: 1px solid rgba(176, 141, 87, 0.45);
+	border-radius: 0.5rem;
+}
+
+.jp-showcase-card {
+	border-top: 3px solid var(--jp-gold);
+	transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.jp-showcase-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--jp-gold);
+	box-shadow: 0 8px 20px rgba(26, 26, 26, 0.08);
+}
+
+.jp-pillar-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background-color: var(--jp-charcoal);
+	border: 1px solid var(--jp-gold);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.jp-footer {
+	background-color: var(--jp-charcoal);
+	border-top: 2px solid var(--jp-gold);
+}

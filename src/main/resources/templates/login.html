@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Acceso al Sistema')}"></head>
+
+<body class="d-flex align-items-center py-5">
+	<main class="container">
+		<div class="row justify-content-center align-items-stretch g-4">
+			<div class="col-lg-5">
+				<div class="jp-card h-100 p-4 p-md-5">
+					<div class="text-center mb-4">
+						<div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+							style="width: 56px; height: 56px; background-color: #1A1A1A; border: 1px solid #B08D57;">
+							<i class="bi bi-gem fs-3 text-gold"></i>
+						</div>
+						<h1 class="h3 jp-serif fw-bold mb-1">JewleryPoint</h1>
+						<p class="text-muted-jp small mb-0">Sistema de Gestión de Alta Joyería y Bóveda</p>
+					</div>
+
+					<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+					<form th:action="@{/login}" method="post">
+						<div class="mb-3">
+							<label for="correo" class="form-label small fw-semibold text-slate">Correo electrónico</label>
+							<div class="input-group">
+								<span class="input-group-text bg-white border-end-0 text-muted-jp">
+									<i class="bi bi-envelope"></i>
+								</span>
+								<input type="email" id="correo" name="correo" class="form-control border-start-0"
+									placeholder="usuario@jewlerypoint.com" required autofocus>
+							</div>
+						</div>
+
+						<div class="mb-4">
+							<label for="password" class="form-label small fw-semibold text-slate">Contraseña</label>
+							<div class="input-group">
+								<span class="input-group-text bg-white border-end-0 text-muted-jp">
+									<i class="bi bi-key"></i>
+								</span>
+								<input type="password" id="password" name="password" class="form-control border-start-0"
+									placeholder="••••••••" required>
+							</div>
+						</div>
+
+						<div class="d-grid">
+							<button type="submit" id="btnIngresar" class="btn btn-charcoal py-2">
+								<i class="bi bi-box-arrow-in-right me-2 text-gold"></i>Iniciar Sesión
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="col-lg-5">
+				<div class="jp-card h-100 p-4">
+					<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3"
+						style="border-color: var(--jp-border) !important;">
+						<div>
+							<h2 class="h6 jp-serif fw-bold mb-0">Cuentas de Sustentación</h2>
+							<small class="text-muted-jp">Contraseña por defecto: <code>123456</code></small>
+						</div>
+						<span class="badge-rol">Sprint 1</span>
+					</div>
+
+					<p class="small text-slate mb-3">
+						Selecciona un perfil precargado para autocompletar el formulario y validar los permisos por rol:
+					</p>
+
+					<div class="d-grid gap-2">
+						<button type="button" class="btn btn-sm jp-quick-btn p-2"
+							onclick="completarAcceso('admin@jewlerypoint.com')">
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fw-semibold">admin@jewlerypoint.com</span>
+								<span class="badge-rol">ADMINISTRADOR</span>
+							</div>
+						</button>
+						<button type="button" class="btn btn-sm jp-quick-btn p-2"
+							onclick="completarAcceso('asesor@jewlerypoint.com')">
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fw-semibold">asesor@jewlerypoint.com</span>
+								<span class="badge-rol">ASESOR_COMERCIAL</span>
+							</div>
+						</button>
+						<button type="button" class="btn btn-sm jp-quick-btn p-2"
+							onclick="completarAcceso('orfebre@jewlerypoint.com')">
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fw-semibold">orfebre@jewlerypoint.com</span>
+								<span class="badge-rol">MAESTRO_ORFEBRE</span>
+							</div>
+						</button>
+						<button type="button" class="btn btn-sm jp-quick-btn p-2"
+							onclick="completarAcceso('custodio@jewlerypoint.com')">
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fw-semibold">custodio@jewlerypoint.com</span>
+								<span class="badge-rol">CUSTODIO_BOVEDA</span>
+							</div>
+						</button>
+						<button type="button" class="btn btn-sm jp-quick-btn p-2"
+							onclick="completarAcceso('auditor@jewlerypoint.com')">
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fw-semibold">auditor@jewlerypoint.com</span>
+								<span class="badge-rol">AUDITOR_TASADOR</span>
+							</div>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+	<script>
+		function completarAcceso(correo) {
+			document.getElementById('correo').value = correo;
+			document.getElementById('password').value = '123456';
+			document.getElementById('btnIngresar').focus();
+		}
+	</script>
+</body>
+
+</html>
