@@ -10,13 +10,6 @@
 
 <img width="1632" height="843" alt="image" src="https://github.com/user-attachments/assets/5535e5ae-d256-4e51-a84a-eebba7477744" />
 
-<!-- ===================================================================== -->
-<!-- 📸 ESPACIO PARA TU IMAGEN PRINCIPAL (BANNER / CAPTURA DEL SISTEMA)     -->
-<!-- Cuando edites este README en GitHub, puedes arrastrar tu imagen aquí   -->
-<!-- o descomentar la siguiente línea reemplazando la ruta:                 -->
-<!-- ![Vista principal de JewleryPoint](docs/images/portada.png)            -->
-<!-- ===================================================================== -->
-
 ---
 
 ## 🎯 ¿Con qué objetivo se construyó este proyecto?
@@ -63,18 +56,8 @@ La precarga inicial (`DataInitializer`) crea automáticamente los 5 perfiles ope
 ---
 
 ## 📸 Vistas del sistema
+<img width="1455" height="702" alt="image" src="https://github.com/user-attachments/assets/cd586483-61a7-4b15-813c-8c974fdfc8b2" />
 
-<!-- ===================================================================== -->
-<!-- 📸 INSERTA AQUÍ TUS CAPTURAS DE PANTALLA                               -->
-<!-- Puedes arrastrar imágenes directamente al editar este archivo en       -->
-<!-- GitHub, o guardarlas en una carpeta (ej. docs/images/) y enlazarlas:   -->
-<!--                                                                        -->
-<!-- ### Landing Page y Catálogo                                            -->
-<!-- ![Landing Page](docs/images/landing.png)                               -->
-<!--                                                                        -->
-<!-- ### Agenda con Google Calendar y Tasación 1:1                          -->
-<!-- ![Agenda de Citas](docs/images/citas.png)                              -->
-<!-- ===================================================================== -->
 
 > *(Espacio reservado para añadir capturas de pantalla de la Vitrina Pública, Dashboard, Taller, Agenda Google Calendar y Tasación 1:1.)*
 
