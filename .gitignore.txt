@@ -1,0 +1,19 @@
+# Credenciales privadas (NUNCA subir a GitHub)
+src/main/resources/google-credentials.json
+*credentials*.json
+
+# Compilados de Maven y Spring Boot
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Archivos propios de Eclipse / Spring Tools
+.settings/
+.classpath
+.project
+.metadata/
+bin/
+
+# Logs y archivos del sistema operativo
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Categorías y Resumen Ejecutivo')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('categorias')}"></nav>
+
+	<main class="container py-4 py-md-5">
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<section class="jp-card p-4 mb-4">
+			<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+				<div>
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						Administración · Aurelia S.A.S.
+					</p>
+					<h1 class="h3 jp-serif fw-bold mb-1">Categorías y Resumen Ejecutivo</h1>
+					<p class="text-slate small mb-0">
+						Métricas consolidadas en tiempo real de inventario, custodia, taller, tasación y parametrización
+						de categorías del catálogo.
+					</p>
+				</div>
+				<div>
+					<a class="btn btn-sm btn-outline-charcoal" th:href="@{/joyas}">
+						<i class="bi bi-box-seam me-1 text-gold"></i>Ver Catálogo
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- KPIs de Inventario -->
+		<section class="row g-3 mb-3">
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Total Joyas</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalJoyas}">0</div>
+						</div>
+						<i class="bi bi-gem fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Piezas registradas en inventario</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">En Vitrina</span>
+							<div class="jp-kpi-value mt-2" th:text="${joyasVitrina}">0</div>
+						</div>
+						<i class="bi bi-shop fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Exhibición con certificado 1:1</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">En Bóveda</span>
+							<div class="jp-kpi-value mt-2" th:text="${joyasBoveda}">0</div>
+						</div>
+						<i class="bi bi-safe2 fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Resguardo de alta seguridad</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">En Taller</span>
+							<div class="jp-kpi-value mt-2" th:text="${joyasTaller}">0</div>
+						</div>
+						<i class="bi bi-hammer fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Piezas en proceso orfebre</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- KPIs de Operación y Control -->
+		<section class="row g-3 mb-4">
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Órdenes de Taller</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalOrdenes}">0</div>
+						</div>
+						<i class="bi bi-clipboard2-check fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Fabricación, reparación y engarce</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Certificados 1:1</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalCertificados}">0</div>
+						</div>
+						<i class="bi bi-patch-check fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Tasaciones inmutables emitidas</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Citas Agendadas</span>
+							<div class="jp-kpi-value mt-2" th:text="${totalCitas}">0</div>
+						</div>
+						<i class="bi bi-calendar-event fs-3 text-gold"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">Agenda comercial y Google Calendar</p>
+				</div>
+			</div>
+
+			<div class="col-sm-6 col-lg-3">
+				<div class="jp-kpi-card p-4 h-100"
+					th:style="${alertasMermaCount > 0} ? 'border-top-color: #8E2424; background-color: #FCF7F7;' : ''">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<span class="text-uppercase small fw-semibold text-muted-jp">Alertas Merma &gt; 5 %</span>
+							<div class="jp-kpi-value mt-2"
+								th:style="${alertasMermaCount > 0} ? 'color: #8E2424;' : ''"
+								th:text="${alertasMermaCount}">0</div>
+						</div>
+						<i class="bi bi-exclamation-triangle fs-3"
+							th:style="${alertasMermaCount > 0} ? 'color: #8E2424;' : 'color: var(--jp-gold);'"></i>
+					</div>
+					<p class="small text-muted-jp mb-0 mt-2">
+						Control CR-001 ·
+						<a th:href="@{/tasacion}" class="text-gold text-decoration-none fw-semibold">Revisar detalle</a>
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<div class="row g-4">
+			<!-- Formulario Nueva Categoría -->
+			<div class="col-lg-4">
+				<section class="jp-card h-100">
+					<div class="jp-card-header">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-plus-circle text-gold me-2"></i>Nueva Categoría de Joya
+						</h2>
+					</div>
+					<div class="p-4">
+						<form th:action="@{/admin/categorias/guardar}" method="post" class="row g-3">
+							<div class="col-12">
+								<label for="nombre" class="form-label small fw-semibold">Nombre de Categoría *</label>
+								<input id="nombre" name="nombre" type="text" class="form-control" required
+									maxlength="80" placeholder="Ej. Broches de Alta Joyería">
+							</div>
+
+							<div class="col-12">
+								<label for="descripcion" class="form-label small fw-semibold">Descripción</label>
+								<textarea id="descripcion" name="descripcion" rows="3" class="form-control"
+									maxlength="255" placeholder="Clasificación comercial o técnica de la línea..."></textarea>
+							</div>
+
+							<div class="col-12">
+								<button type="submit" class="btn btn-gold w-100">
+									<i class="bi bi-tags me-2"></i>Registrar Categoría
+								</button>
+							</div>
+						</form>
+					</div>
+				</section>
+			</div>
+
+			<!-- Listado de Categorías -->
+			<div class="col-lg-8">
+				<section class="jp-card h-100 overflow-hidden">
+					<div class="jp-card-header d-flex justify-content-between align-items-center">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-collection text-gold me-2"></i>Categorías Registradas
+						</h2>
+						<span class="small text-muted-jp"
+							th:text="${#lists.size(categorias)} + ' categoría(s)'">0 categoría(s)</span>
+					</div>
+					<div class="table-responsive">
+						<table class="table jp-table mb-0 align-middle">
+							<thead>
+								<tr>
+									<th style="width: 90px;">ID</th>
+									<th>Nombre</th>
+									<th>Descripción</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(categorias)}">
+									<td colspan="3" class="text-center py-5 text-muted-jp">
+										No hay categorías registradas en el catálogo.
+									</td>
+								</tr>
+								<tr th:each="cat : ${categorias}">
+									<td class="small text-muted-jp fw-semibold" th:text="'#' + ${cat.id}">#1</td>
+									<td class="fw-semibold" th:text="${cat.nombre}">Anillos</td>
+									<td class="small text-slate"
+										th:text="${cat.descripcion != null ? cat.descripcion : 'Sin descripción'}">
+										Descripción
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

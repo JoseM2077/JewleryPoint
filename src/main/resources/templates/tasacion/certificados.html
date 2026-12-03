@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Tasación y Certificados 1:1')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('tasacion')}"></nav>
+
+	<main class="container py-4 py-md-5">
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<section class="jp-card p-4 mb-4">
+			<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+				<div>
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						REQ-JWL-011 · REQ-JWL-012 · CR-001
+					</p>
+					<h1 class="h3 jp-serif fw-bold mb-1">Tasación y Certificados Inmutables 1:1</h1>
+					<p class="text-slate small mb-0">
+						Emisión única de certificado por pieza terminada en taller, retorno automático a bóveda
+						<code>BOV-01</code> y supervisión de merma de metal precioso.
+					</p>
+				</div>
+				<div class="d-flex flex-wrap gap-2">
+					<span class="badge-estado badge-estado-LISTA_TASACION">
+						Pendientes: <strong th:text="${#lists.size(joyasPendientes)}">0</strong>
+					</span>
+					<span class="badge-estado badge-estado-EN_BOVEDA">
+						Certificados 1:1: <strong th:text="${#lists.size(certificados)}">0</strong>
+					</span>
+					<span class="badge-inactivo" th:if="${!#lists.isEmpty(alertasMerma)}">
+						Alertas Merma &gt; 5 %: <strong th:text="${#lists.size(alertasMerma)}">0</strong>
+					</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- Panel de Alertas CR-001: Merma de Oro > 5 % -->
+		<section class="jp-card mb-4 overflow-hidden" th:if="${!#lists.isEmpty(alertasMerma)}"
+			style="border-left: 4px solid #8E2424; background-color: #FCF7F7;">
+			<div class="jp-card-header d-flex justify-content-between align-items-center"
+				style="background-color: #F9ECEC; border-bottom-color: #DEB3B3;">
+				<div>
+					<h2 class="h6 jp-serif fw-bold mb-0" style="color: #6B1B1B;">
+						<i class="bi bi-exclamation-octagon-fill me-2" style="color: #8E2424;"></i>
+						Panel de Alertas CR-001 · Merma de Oro Superior al 5 % Permitido
+					</h2>
+				</div>
+				<span class="badge-inactivo">
+					<span th:text="${#lists.size(alertasMerma)}">0</span> orden(es) observada(s)
+				</span>
+			</div>
+			<div class="table-responsive">
+				<table class="table jp-table mb-0 align-middle">
+					<thead>
+						<tr>
+							<th>Código Orden</th>
+							<th>Joya Asociada</th>
+							<th>Maestro Orfebre</th>
+							<th class="text-end">Metal Asignado</th>
+							<th class="text-end">Peso Final</th>
+							<th class="text-end">% Pérdida (Merma)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="alerta : ${alertasMerma}">
+							<td class="fw-semibold" th:text="${alerta.codigoOrden}">OT-2026-001</td>
+							<td>
+								<span th:if="${alerta.joya != null}">
+									<span class="fw-semibold" th:text="${alerta.joya.codigoSku}">SKU</span>
+									<span class="text-slate" th:text="' · ' + ${alerta.joya.nombre}">Joya</span>
+								</span>
+								<span class="text-muted-jp" th:if="${alerta.joya == null}">Sin joya vinculada</span>
+							</td>
+							<td th:text="${alerta.orfebre != null ? alerta.orfebre.nombreCompleto : '—'}">Orfebre</td>
+							<td class="text-end"
+								th:text="${#numbers.formatDecimal(alerta.pesoMetalAsignado, 1, 3)} + ' g'">0.000 g</td>
+							<td class="text-end"
+								th:text="${#numbers.formatDecimal(alerta.pesoFinalGramos, 1, 3)} + ' g'">0.000 g</td>
+							<td class="text-end">
+								<span class="badge-inactivo"
+									th:text="${alerta.porcentajeMerma != null ? alerta.porcentajeMerma + ' %' : '—'}">0.00 %</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<div class="row g-4">
+			<!-- Formulario de Emisión de Certificado 1:1 (solo AUDITOR_TASADOR y ADMINISTRADOR) -->
+			<div class="col-lg-5"
+				th:if="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')}">
+				<section class="jp-card h-100">
+					<div class="jp-card-header d-flex justify-content-between align-items-center">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-award text-gold me-2"></i>Emitir Certificado 1:1
+						</h2>
+						<span class="badge-rol">Inmutable</span>
+					</div>
+					<div class="p-4">
+						<div th:if="${#lists.isEmpty(joyasPendientes)}"
+							class="p-3 rounded border text-center"
+							style="background-color: var(--jp-ivory); border-color: var(--jp-border) !important;">
+							<i class="bi bi-hourglass-split fs-3 text-gold d-block mb-2"></i>
+							<p class="small fw-semibold mb-1">No hay piezas pendientes de tasación</p>
+							<p class="small text-muted-jp mb-3">
+								Las joyas aparecen aquí cuando su orden de taller pasa a estado
+								<code>LISTA_TASACION</code>.
+							</p>
+							<a class="btn btn-sm btn-outline-charcoal" th:href="@{/taller}">
+								<i class="bi bi-hammer me-1"></i>Ver Órdenes de Taller
+							</a>
+						</div>
+
+						<form th:if="${!#lists.isEmpty(joyasPendientes)}" th:action="@{/tasacion/emitir}" method="post"
+							class="row g-3">
+							<div class="col-12">
+								<label for="joyaId" class="form-label small fw-semibold">
+									Joya en estado LISTA_TASACION *
+								</label>
+								<select id="joyaId" name="joyaId" class="form-select" required>
+									<option value="" disabled selected>Seleccione una pieza pendiente...</option>
+									<option th:each="j : ${joyasPendientes}" th:value="${j.id}"
+										th:text="${j.codigoSku + ' · ' + j.nombre + ' (' + j.metal + ', ' + j.pesoGramos + ' g)'}">
+									</option>
+								</select>
+							</div>
+
+							<div class="col-md-6">
+								<label for="numeroCertificado" class="form-label small fw-semibold">
+									N° Certificado Único *
+								</label>
+								<input id="numeroCertificado" name="numeroCertificado" type="text" class="form-control"
+									required maxlength="60" placeholder="CERT-2026-001">
+							</div>
+
+							<div class="col-md-6">
+								<label for="pesoFinalGramos" class="form-label small fw-semibold">
+									Peso Final Verificado (g) *
+								</label>
+								<input id="pesoFinalGramos" name="pesoFinalGramos" type="number" step="0.001"
+									min="0.01" class="form-control" required placeholder="8.450">
+							</div>
+
+							<div class="col-12">
+								<label for="purezaVerificada" class="form-label small fw-semibold">
+									Pureza Verificada *
+								</label>
+								<input id="purezaVerificada" name="purezaVerificada" type="text" class="form-control"
+									required maxlength="60" placeholder="Ej. Oro Amarillo 18k (750/1000)">
+							</div>
+
+							<div class="col-12">
+								<label for="piedraPrincipal" class="form-label small fw-semibold">
+									Piedra Principal (Opcional)
+								</label>
+								<input id="piedraPrincipal" name="piedraPrincipal" type="text" class="form-control"
+									maxlength="100" placeholder="Ej. Esmeralda Colombiana 1.40 ct · Certificado Muzo">
+							</div>
+
+							<div class="col-12">
+								<label for="observaciones" class="form-label small fw-semibold">
+									Observaciones Técnicas
+								</label>
+								<textarea id="observaciones" name="observaciones" rows="3" class="form-control"
+									maxlength="500"
+									placeholder="Notas de laboratorio gemológico, acabado y sellado..."></textarea>
+							</div>
+
+							<div class="col-12">
+								<div class="p-2 px-3 rounded small text-slate mb-2"
+									style="background-color: var(--jp-gold-soft); border: 1px solid rgba(176, 141, 87, 0.35);">
+									<i class="bi bi-lock-fill text-gold me-1"></i>
+									Al emitir, el certificado queda bloqueado en relación 1:1, la joya retorna a
+									<code>EN_BOVEDA</code> (<code>BOV-01</code>) y su orden de taller cierra en
+									<code>FINALIZADA</code>.
+								</div>
+								<button type="submit" class="btn btn-gold w-100">
+									<i class="bi bi-patch-check me-2"></i>Emitir Certificado Inmutable 1:1
+								</button>
+							</div>
+						</form>
+					</div>
+				</section>
+			</div>
+
+			<!-- Nota de solo consulta para CUSTODIO_BOVEDA -->
+			<div class="col-lg-12"
+				th:if="${session.usuarioLogueado != null and session.usuarioLogueado.rol.name() == 'CUSTODIO_BOVEDA'}">
+				<div class="jp-card p-3 d-flex align-items-center gap-3"
+					style="background-color: var(--jp-gold-soft);">
+					<i class="bi bi-shield-lock fs-4 text-gold"></i>
+					<div class="small text-slate">
+						<strong>Modo Custodio de Bóveda:</strong> puedes verificar los certificados emitidos y el estado
+						de pureza de cada pieza antes de autorizar su traslado a vitrina (<code>REQ-JWL-006</code>). La
+						emisión corresponde exclusivamente al <code>AUDITOR_TASADOR</code> o <code>ADMINISTRADOR</code>.
+					</div>
+				</div>
+			</div>
+
+			<!-- Registro Inmutable de Certificados Emitidos -->
+			<div
+				th:classappend="${session.usuarioLogueado != null and (session.usuarioLogueado.rol.name() == 'AUDITOR_TASADOR' or session.usuarioLogueado.rol.name() == 'ADMINISTRADOR')} ? 'col-lg-7' : 'col-12'">
+				<section class="jp-card h-100 overflow-hidden">
+					<div class="jp-card-header d-flex justify-content-between align-items-center">
+						<h2 class="h6 jp-serif fw-bold mb-0">
+							<i class="bi bi-file-earmark-lock text-gold me-2"></i>Registro Inmutable de Certificados
+						</h2>
+						<span class="small text-muted-jp"
+							th:text="${#lists.size(certificados)} + ' certificado(s)'">0 certificado(s)</span>
+					</div>
+					<div class="table-responsive">
+						<table class="table jp-table mb-0 align-middle">
+							<thead>
+								<tr>
+									<th>N° Certificado</th>
+									<th>Joya (SKU)</th>
+									<th>Pureza / Piedra</th>
+									<th class="text-end">Peso Final</th>
+									<th>Emisión</th>
+									<th>Tasador</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(certificados)}">
+									<td colspan="6" class="text-center py-5 text-muted-jp">
+										<i class="bi bi-journal-check fs-3 d-block mb-2 text-gold"></i>
+										Aún no se han emitido certificados de tasación en el sistema.
+									</td>
+								</tr>
+								<tr th:each="cert : ${certificados}">
+									<td>
+										<div class="fw-bold" th:text="${cert.numeroCertificado}">CERT-2026-001</div>
+										<span class="badge-rol mt-1">1:1 · Inmutable</span>
+									</td>
+									<td>
+										<div class="fw-semibold" th:text="${cert.joya.codigoSku}">SKU</div>
+										<div class="small text-slate" th:text="${cert.joya.nombre}">Joya</div>
+										<div class="small text-muted-jp" th:if="${cert.observaciones != null}"
+											th:text="${cert.observaciones}">Observaciones</div>
+									</td>
+									<td>
+										<div class="small fw-semibold" th:text="${cert.purezaVerificada}">18k</div>
+										<div class="small text-muted-jp"
+											th:text="${cert.piedraPrincipal != null ? cert.piedraPrincipal : 'Sin piedra declarada'}">
+											Piedra
+										</div>
+									</td>
+									<td class="text-end fw-semibold"
+										th:text="${#numbers.formatDecimal(cert.pesoFinalGramos, 1, 3)} + ' g'">0.000 g</td>
+									<td class="small text-nowrap"
+										th:text="${#temporals.format(cert.fechaEmision, 'yyyy-MM-dd')}">2026-01-01</td>
+									<td class="small" th:text="${cert.tasador.nombreCompleto}">Tasador</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>

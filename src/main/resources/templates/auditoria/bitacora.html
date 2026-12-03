@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Bitácora de Auditoría UTC')}"></head>
+
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('auditoria')}"></nav>
+
+	<main class="container py-4 py-md-5">
+		<div th:replace="~{fragments/layout :: alertas()}"></div>
+
+		<section class="jp-card p-4 mb-4">
+			<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+				<div>
+					<p class="text-uppercase small fw-semibold text-gold mb-1" style="letter-spacing: 0.1em;">
+						REQ-JWL-015 · Trazabilidad Inmutable UTC
+					</p>
+					<h1 class="h3 jp-serif fw-bold mb-1">Bitácora de Auditoría</h1>
+					<p class="text-slate small mb-0">
+						Registro histórico cronológico de acciones críticas y accesos denegados en hora universal
+						coordinada (UTC).
+					</p>
+				</div>
+				<div class="d-flex flex-wrap align-items-center gap-2">
+					<span class="badge-estado badge-estado-EN_BOVEDA">
+						<i class="bi bi-eye me-1"></i>Solo Lectura
+					</span>
+					<span class="badge-rol">
+						Mostrando <strong th:text="${#lists.size(eventos)}">0</strong> evento(s) (máx. 200 recientes)
+					</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- Barra de filtros GET /auditoria -->
+		<section class="jp-card p-4 mb-4">
+			<form th:action="@{/auditoria}" method="get" class="row g-3 align-items-end">
+				<div class="col-md-3">
+					<label for="correo" class="form-label small fw-semibold">Correo de Usuario</label>
+					<input id="correo" name="correo" type="text" class="form-control" th:value="${correo}"
+						placeholder="Ej. tasador@jewlerypoint.com">
+				</div>
+
+				<div class="col-md-2">
+					<label for="entidad" class="form-label small fw-semibold">Entidad Afectada</label>
+					<select id="entidad" name="entidad" class="form-select">
+						<option value="">Todas las entidades</option>
+						<option value="JOYA" th:selected="${entidad == 'JOYA'}">JOYA</option>
+						<option value="ORDEN_TALLER" th:selected="${entidad == 'ORDEN_TALLER'}">ORDEN_TALLER</option>
+						<option value="CERTIFICADO_TASACION"
+							th:selected="${entidad == 'CERTIFICADO_TASACION'}">CERTIFICADO_TASACION</option>
+						<option value="CITA_CALENDARIO"
+							th:selected="${entidad == 'CITA_CALENDARIO'}">CITA_CALENDARIO</option>
+						<option value="USUARIO" th:selected="${entidad == 'USUARIO'}">USUARIO</option>
+						<option value="CLIENTE" th:selected="${entidad == 'CLIENTE'}">CLIENTE</option>
+						<option value="UBICACION_CUSTODIA"
+							th:selected="${entidad == 'UBICACION_CUSTODIA'}">UBICACION_CUSTODIA</option>
+						<option value="CATEGORIA_JOYA"
+							th:selected="${entidad == 'CATEGORIA_JOYA'}">CATEGORIA_JOYA</option>
+						<option value="RUTA_MVC" th:selected="${entidad == 'RUTA_MVC'}">RUTA_MVC</option>
+					</select>
+				</div>
+
+				<div class="col-md-2">
+					<label for="accion" class="form-label small fw-semibold">Acción</label>
+					<input id="accion" name="accion" type="text" class="form-control" th:value="${accion}"
+						placeholder="Ej. EMITIR_CERTIFICADO">
+				</div>
+
+				<div class="col-md-2">
+					<label for="fechaDesde" class="form-label small fw-semibold">Desde (UTC)</label>
+					<input id="fechaDesde" name="fechaDesde" type="date" class="form-control" th:value="${fechaDesde}">
+				</div>
+
+				<div class="col-md-2">
+					<label for="fechaHasta" class="form-label small fw-semibold">Hasta (UTC)</label>
+					<input id="fechaHasta" name="fechaHasta" type="date" class="form-control" th:value="${fechaHasta}">
+				</div>
+
+				<div class="col-md-1 d-grid gap-2">
+					<button type="submit" class="btn btn-charcoal">
+						<i class="bi bi-funnel me-1 text-gold"></i>Filtrar
+					</button>
+					<a class="btn btn-sm btn-outline-charcoal" th:href="@{/auditoria}">Limpiar</a>
+				</div>
+			</form>
+		</section>
+
+		<!-- Tabla estrictamente solo lectura -->
+		<section class="jp-card overflow-hidden">
+			<div class="jp-card-header d-flex justify-content-between align-items-center">
+				<h2 class="h6 jp-serif fw-bold mb-0">
+					<i class="bi bi-shield-check text-gold me-2"></i>Eventos Registrados (Inmutables)
+				</h2>
+				<span class="small text-muted-jp">Orden descendente por marca temporal UTC</span>
+			</div>
+			<div class="table-responsive">
+				<table class="table jp-table mb-0 align-middle">
+					<thead>
+						<tr>
+							<th>Fecha / Hora (UTC)</th>
+							<th>Usuario</th>
+							<th>Rol</th>
+							<th>Acción</th>
+							<th>Entidad</th>
+							<th>Registro ID</th>
+							<th>Detalle de Operación</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:if="${#lists.isEmpty(eventos)}">
+							<td colspan="7" class="text-center py-5 text-muted-jp">
+								<i class="bi bi-journal-x fs-3 d-block mb-2 text-gold"></i>
+								No se encontraron eventos de auditoría con los criterios indicados.
+							</td>
+						</tr>
+						<tr th:each="ev : ${eventos}">
+							<td class="text-nowrap small fw-semibold">
+								<span th:text="${#temporals.format(ev.fechaHoraUtc, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 00:00:00</span>
+								<span class="text-muted-jp ms-1">UTC</span>
+							</td>
+							<td class="small" th:text="${ev.usuarioCorreo}">usuario@jewlerypoint.com</td>
+							<td>
+								<span class="badge-rol" th:text="${ev.rolUsuario}">ROL</span>
+							</td>
+							<td class="small fw-semibold" th:text="${ev.accion}">ACCION</td>
+							<td class="small">
+								<code class="text-slate" th:text="${ev.entidadAfectada}">ENTIDAD</code>
+							</td>
+							<td class="small text-nowrap"
+								th:text="${ev.registroId != null ? ev.registroId : '—'}">—</td>
+							<td class="small text-slate"
+								th:text="${ev.detalle != null ? ev.detalle : '—'}">—</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+	<th:block th:replace="~{fragments/layout :: scripts()}"></th:block>
+</body>
+
+</html>
