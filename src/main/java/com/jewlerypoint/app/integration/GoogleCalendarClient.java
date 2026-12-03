@@ -1,5 +1,6 @@
 package com.jewlerypoint.app.integration;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
@@ -43,6 +44,7 @@ public class GoogleCalendarClient {
 	private static final ZoneId ZONE_ID_BOGOTA = ZoneId.of(ZONA_HORARIA_BOGOTA);
 	private static final String PREFIJO_RESPALDO_LOCAL = "GCAL-LOCAL-";
 	private static final String NOMBRE_APLICACION = "JewleryPoint";
+	private static final String ENV_CREDENTIALS_JSON = "GOOGLE_CREDENTIALS_JSON";
 
 	private final ResourceLoader resourceLoader;
 	private final String credentialsPath;
@@ -106,7 +108,8 @@ public class GoogleCalendarClient {
 			Calendar service = construirClienteCalendar();
 			if (service == null) {
 				String idLocal = generarIdLocal();
-				String mensaje = "No se encontró el archivo de credenciales en '" + credentialsPath + "'.";
+				String mensaje = "No se encontró GOOGLE_CREDENTIALS_JSON ni archivo de credenciales en '"
+					+ credentialsPath + "'.";
 				LOGGER.warn("{} Usando respaldo local '{}'.", mensaje, idLocal);
 				return new ResultadoSync(idLocal, false, mensaje);
 			}
@@ -235,6 +238,11 @@ public class GoogleCalendarClient {
 	}
 
 	private InputStream abrirStreamCredenciales() throws IOException {
+		String jsonEnv = System.getenv(ENV_CREDENTIALS_JSON);
+		if (jsonEnv != null && !jsonEnv.isBlank()) {
+			return new ByteArrayInputStream(jsonEnv.trim().getBytes(StandardCharsets.UTF_8));
+		}
+
 		if (credentialsPath != null && !credentialsPath.isBlank()) {
 			Resource resource = resourceLoader.getResource(credentialsPath);
 			if (resource.exists() && resource.isReadable()) {
